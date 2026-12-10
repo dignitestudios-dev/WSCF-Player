@@ -1,11 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { DEFAULT_REDIRECT } from "@/config/routes";
-import { useUserTournamentHistoryQuery } from "@/features/players/api/players.queries";
+import { useInfiniteUserTournamentHistoryQuery } from "@/features/players/api/players.queries";
 import { useActivePlayer } from "@/features/players/use-active-player";
-
-const PAGE_SIZE = 10;
 
 function getOrdinalSuffix(i: number) {
   const j = i % 10,
@@ -23,20 +20,21 @@ function getOrdinalSuffix(i: number) {
 }
 
 export function useMyHistory() {
-  const [page, setPage] = useState(1);
-
   // A history belongs to a player, not to the account. Passing the parent's id
   // here returned nothing at all, since no participation is recorded against
   // an account.
   const { activePlayer } = useActivePlayer();
 
-  const { data, isPending } = useUserTournamentHistoryQuery(
-    activePlayer?._id as string,
-    { page, limit: PAGE_SIZE, status: "completed" }
-  );
+  const {
+    data,
+    isPending,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+  } = useInfiniteUserTournamentHistoryQuery(activePlayer?._id as string, "completed");
 
-  const history = data?.data?.history || [];
-  const pagination = data?.pagination;
+  const history = data?.pages.flatMap((page) => page.data?.history ?? []) ?? [];
 
   const mappedTournaments = history.map((t: any) => {
     const d = t.tournament?.date ? new Date(t.tournament.date) : null;
@@ -56,19 +54,21 @@ export function useMyHistory() {
           ? result.rating - result.previousRating
           : null,
       place: result?.place ?? null,
-      points: result?.points ?? null,
       trophyPlace: result?.trophyPlace ?? null,
       hasResult: Boolean(result),
+      // Set once the tournament's results PDF has been published.
+      resultDocumentId: t.tournament?.hasResultsDocument
+        ? (t.tournament._id as string)
+        : null,
     };
   });
 
   return {
     tournaments: mappedTournaments,
-    page: pagination?.currentPage || 1,
-    totalPages: pagination?.totalPages || 1,
-    totalItems: pagination?.totalItems || 0,
-    pageSize: PAGE_SIZE,
-    setPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
     backHref: DEFAULT_REDIRECT,
     isPending
   };

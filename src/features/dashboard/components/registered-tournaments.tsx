@@ -8,7 +8,7 @@ import PaymentResultDialog from "@/features/tournaments/components/payment-resul
 import { usePaypalCapture } from "@/features/payment/use-paypal-capture";
 import { getTournamentDetailsRoute } from "@/config/routes";
 import { useRegisteredTournaments } from "@/features/dashboard/hooks/use-registered-tournaments";
-import { CustomPagination } from "@/components/ui/custom-pagination";
+import { InfiniteScrollFooter } from "@/components/ui/infinite-scroll-footer";
 
 function BackIcon() {
   return (
@@ -139,7 +139,16 @@ function RegisteredTournamentCard({ tournament }: { tournament: RegisteredTourna
 }
 
 function RegisteredTournamentsContent() {
-  const { tournaments, isPending, setPage, pagination, backHref } = useRegisteredTournaments();
+  const {
+    tournaments,
+    totalItems,
+    isPending,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+    backHref,
+  } = useRegisteredTournaments();
 
   // PayPal returns here with ?payment=success|cancelled and, on the success
   // leg, its own &token=<orderId>. The query is stripped straight away so a
@@ -201,7 +210,7 @@ function RegisteredTournamentsContent() {
 
       <div className="rounded-[12px] bg-white p-8">
         <h1 className="text-[30px] font-bold leading-[41px] text-[#083F92]">
-          Your Registered Tournaments ({pagination?.totalItems ?? tournaments.length})
+          Your Registered Tournaments ({totalItems})
         </h1>
 
         <div className="mt-[41px] flex flex-col gap-4">
@@ -216,17 +225,15 @@ function RegisteredTournamentsContent() {
           )}
         </div>
 
-        {pagination && pagination.totalPages > 0 && (
-          <div className="mt-6 flex flex-col gap-3 md:mt-8 md:flex-row md:items-center md:justify-between">
-            <p className="hidden text-base text-[#083F92] md:block">
-              You are on page {pagination.currentPage} of {pagination.totalPages} Pages
-            </p>
-            <CustomPagination
-              currentPage={pagination.currentPage}
-              totalPages={pagination.totalPages}
-              onPageChange={setPage}
-            />
-          </div>
+        {!isCapturing && (
+          <InfiniteScrollFooter
+            hasNextPage={hasNextPage}
+            isFetchingNextPage={isFetchingNextPage}
+            isFetchNextPageError={isFetchNextPageError}
+            fetchNextPage={fetchNextPage}
+            itemCount={tournaments.length}
+            label="tournament"
+          />
         )}
       </div>
     </div>

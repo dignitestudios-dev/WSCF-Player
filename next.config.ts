@@ -2,6 +2,14 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
+  turbopack: {
+    // PDF.js's default build needs very recent browsers. The legacy build of
+    // the same version covers older phones; react-pdf imports these two paths.
+    resolveAlias: {
+      "pdfjs-dist": "pdfjs-dist/legacy/build/pdf.mjs",
+      "pdfjs-dist/web/pdf_viewer.mjs": "pdfjs-dist/legacy/web/pdf_viewer.mjs",
+    },
+  },
   images: {
     remotePatterns: [
       {

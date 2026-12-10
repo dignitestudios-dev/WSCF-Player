@@ -5,9 +5,9 @@ import { useMemo, useState } from "react";
 import type { DashboardTournament } from "@/features/dashboard/hooks/use-dashboard";
 import TournamentCard from "@/features/tournaments/components/tournament-card";
 import TournamentRegistrationFlow from "@/features/tournaments/components/tournament-registration-flow";
-import { useTournamentsQuery } from "@/features/tournaments/api/tournaments.queries";
+import { useInfiniteTournamentsQuery } from "@/features/tournaments/api/tournaments.queries";
 import { useEffect } from "react";
-import { CustomPagination } from "@/components/ui/custom-pagination";
+import { InfiniteScrollFooter } from "@/components/ui/infinite-scroll-footer";
 import { useAuthUserQuery } from "@/features/auth/api/auth.queries";
 import MembershipRequiredDialog from "@/features/tournaments/components/membership-required-dialog";
 import { BackLink } from "@/components/ui/back-link";
@@ -25,7 +25,6 @@ function SearchIcon() {
 export default function Tournaments() {
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
-  const [page, setPage] = useState(1);
   const [registrationTournament, setRegistrationTournament] = useState<DashboardTournament | null>(null);
   const [isMembershipRequiredOpen, setIsMembershipRequiredOpen] = useState(false);
   const { data: authData } = useAuthUserQuery();
@@ -41,20 +40,23 @@ export default function Tournaments() {
   useEffect(() => {
     const handler = setTimeout(() => {
       setDebouncedQuery(query);
-      setPage(1);
     }, 500);
     return () => clearTimeout(handler);
   }, [query]);
 
-  const { data, isPending } = useTournamentsQuery({
-    page,
-    limit: 8,
+  const {
+    data,
+    isPending,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+  } = useInfiniteTournamentsQuery({
     search: debouncedQuery,
     status: "upcoming",
   });
 
-  const apiTournaments = data?.data.tournaments || [];
-  const pagination = data?.pagination;
+  const apiTournaments = data?.pages.flatMap((page) => page.data.tournaments) ?? [];
 
   const mappedTournaments: DashboardTournament[] = apiTournaments.map(t => ({
     id: t._id,
@@ -129,18 +131,14 @@ export default function Tournaments() {
           )}
         </div>
 
-        {pagination && pagination.totalPages > 0 && (
-          <div className="mt-6 flex flex-col gap-3 md:mt-8 md:flex-row md:items-center md:justify-between">
-            <p className="hidden text-base text-[#083F92] md:block">
-              You are on page {pagination.currentPage} of {pagination.totalPages} Pages
-            </p>
-            <CustomPagination
-              currentPage={pagination.currentPage}
-              totalPages={pagination.totalPages}
-              onPageChange={setPage}
-            />
-          </div>
-        )}
+        <InfiniteScrollFooter
+          hasNextPage={hasNextPage}
+          isFetchingNextPage={isFetchingNextPage}
+          isFetchNextPageError={isFetchNextPageError}
+          fetchNextPage={fetchNextPage}
+          itemCount={mappedTournaments.length}
+          label="tournament"
+        />
       </div>
 
       {registrationTournament ? (

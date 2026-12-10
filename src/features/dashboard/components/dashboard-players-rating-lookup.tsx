@@ -4,7 +4,7 @@ import Link from "next/link";
 import { getDashboardPlayerProfileRoute } from "@/config/routes";
 import { useDashboardPlayersRatingLookup } from "@/features/dashboard/hooks/use-dashboard-players-rating-lookup";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CustomPagination } from "@/components/ui/custom-pagination";
+import { InfiniteScrollFooter } from "@/components/ui/infinite-scroll-footer";
 
 function BackIcon() {
   return (
@@ -44,7 +44,17 @@ function ClearIcon() {
 }
 
 export default function DashboardPlayersRatingLookup() {
-  const { query, setQuery, filteredPlayers, isPending, setPage, pagination, backHref } = useDashboardPlayersRatingLookup();
+  const {
+    query,
+    setQuery,
+    filteredPlayers,
+    isPending,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+    backHref,
+  } = useDashboardPlayersRatingLookup();
 
   return (
     <div className="mx-auto max-w-[80em] px-6 pb-12 pt-8 lg:px-0">
@@ -123,18 +133,14 @@ export default function DashboardPlayersRatingLookup() {
         )}
       </div>
 
-      {pagination && pagination.totalPages > 0 && (
-        <div className="mt-6 flex flex-col gap-3 md:mt-8 md:flex-row md:items-center md:justify-between">
-          <p className="hidden text-base text-[#083F92] md:block">
-            You are on page {pagination.currentPage} of {pagination.totalPages} Pages
-          </p>
-          <CustomPagination
-            currentPage={pagination.currentPage}
-            totalPages={pagination.totalPages}
-            onPageChange={setPage}
-          />
-        </div>
-      )}
+      <InfiniteScrollFooter
+        hasNextPage={hasNextPage}
+        isFetchingNextPage={isFetchingNextPage}
+        isFetchNextPageError={isFetchNextPageError}
+        fetchNextPage={fetchNextPage}
+        itemCount={filteredPlayers.length}
+        label="player"
+      />
     </div>
   );
 }

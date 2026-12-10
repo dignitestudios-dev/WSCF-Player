@@ -10,12 +10,14 @@ import {
 } from "@/config/routes";
 import { useTournamentParticipants } from "@/features/tournaments/hooks/use-tournament-participants";
 import { useTournamentDetailsQuery } from "@/features/tournaments/api/tournaments.queries";
-import UpcomingTournamentsModal from "@/features/tournaments/components/upcoming-tournaments-modal";
+import {
+  SelectTournamentDialog,
+  TournamentPickerList,
+} from "@/features/tournaments/components/select-tournament";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { CustomPagination } from "@/components/ui/custom-pagination";
-
+import { InfiniteScrollFooter } from "@/components/ui/infinite-scroll-footer";
 
 function SearchButtonIcon() {
   return (
@@ -40,14 +42,30 @@ function TournamentParticipantsContent({
   const tournamentId = searchParams.get("tournamentId");
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const { query, setQuery, participants, page, totalPages, setPage, backHref, context: resolvedContext, isPending } =
-    useTournamentParticipants({ context, tournamentId });
+  const {
+    query,
+    setQuery,
+    participants,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+    backHref,
+    context: resolvedContext,
+    isPending,
+  } = useTournamentParticipants({ context, tournamentId });
 
-  const { data: detailsData } = useTournamentDetailsQuery(tournamentId || "");
+  const { data: detailsData, isLoading: isTitleLoading } = useTournamentDetailsQuery(tournamentId || "");
   const tournamentTitle = detailsData?.data?.tournament?.title;
 
   const currentParams = searchParams.toString();
   const currentUrl = `${pathname}${currentParams ? `?${currentParams}` : ""}`;
+
+  const selectTournament = (id: string) => {
+    setIsModalOpen(false);
+    setQuery("");
+    router.push(`${pathname}?tournamentId=${id}`);
+  };
 
   const getProfileRoute =
     resolvedContext === "dashboard" ? getDashboardPlayerProfileRoute : getPlayerProfileRoute;
@@ -76,14 +94,14 @@ function TournamentParticipantsContent({
             Current Tournament Participants
           </h1>
 
+          {tournamentId && (
           <div className="relative h-12 w-full md:max-w-[310px]">
             <input
               type="text"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search by player name, member ID or team"
-              disabled={!tournamentId}
-              className="h-12 w-full rounded-[24px] border border-[#3D3775] bg-white pl-6 pr-20 text-sm font-light text-[#151515] placeholder:text-[#808080] outline-none disabled:opacity-60"
+              className="h-12 w-full rounded-[24px] border border-[#3D3775] bg-white pl-6 pr-20 text-sm font-light text-[#151515] placeholder:text-[#808080] outline-none"
             />
             {query ? (
               <button
@@ -102,48 +120,43 @@ function TournamentParticipantsContent({
             ) : null}
             <button
               type="button"
-              className="absolute right-1 top-1 flex h-10 w-10 items-center justify-center rounded-full bg-[#083F92] text-white disabled:opacity-60"
+              className="absolute right-1 top-1 flex h-10 w-10 items-center justify-center rounded-full bg-[#083F92] text-white"
               aria-label="Search"
-              disabled={!tournamentId}
             >
               <SearchButtonIcon />
             </button>
           </div>
-        </div>
-
-        <div className="mb-6 flex flex-col items-start gap-1">
-          <button
-            type="button"
-            onClick={() => setIsModalOpen(true)}
-            className="flex min-h-11 items-center gap-2 rounded-full border border-[#F3F4F6] bg-white px-4 py-2 text-sm font-medium text-[#121111] shadow-[0px_1px_3px_rgba(0,0,0,0.1),0px_1px_2px_-1px_rgba(0,0,0,0.1)] transition hover:bg-gray-50"
-          >
-            Upcoming Tournaments
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path
-                d="M7 8L10 11L13 8"
-                stroke="#3D3D3D"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </button>
-          
-          {tournamentTitle && (
-            <p className="ml-2 mt-1 text-sm font-semibold text-[#083F92]">
-              Selected: <span className="text-[#151515]">{tournamentTitle}</span>
-            </p>
           )}
         </div>
 
-        {!tournamentId ? (
-          <div className="flex flex-col items-center justify-center rounded-[24px] border border-[#DADADA] bg-white py-20">
-            <p className="text-lg font-medium text-[#151515]">No tournament selected.</p>
-            <p className="mt-2 text-sm text-[#727272]">Click &quot;Upcoming Tournaments&quot; to select a tournament and view its participants.</p>
+        {tournamentId && (
+          <div className="mb-6 flex">
+            <button
+              type="button"
+              onClick={() => setIsModalOpen(true)}
+              aria-haspopup="dialog"
+              className="flex min-h-11 max-w-full cursor-pointer items-center gap-2 rounded-full border border-[#083F92] bg-white px-5 py-2 text-left text-sm font-semibold text-[#083F92] shadow-[0px_1px_3px_rgba(0,0,0,0.1),0px_1px_2px_-1px_rgba(0,0,0,0.1)] transition hover:bg-gray-50"
+            >
+              <span className="min-w-0 break-words [overflow-wrap:anywhere]">
+                {tournamentTitle ?? (isTitleLoading ? "Loading..." : "Select Tournament")}
+              </span>
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" className="shrink-0">
+                <path d="M7 8L10 11L13 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
           </div>
+        )}
+
+        {!tournamentId ? (
+          <section aria-labelledby="select-tournament-heading" className="rounded-[24px] border border-[#DADADA] bg-white p-4 sm:p-6">
+            <h2 id="select-tournament-heading" className="mb-4 text-lg font-semibold text-[#151515]">
+              Select a tournament to view its participants
+            </h2>
+            <TournamentPickerList onSelect={selectTournament} />
+          </section>
         ) : (
           <>
-          <div className="relative hidden overflow-hidden rounded-[24px] border border-[#DADADA] bg-white pb-20 md:block">
+          <div className="relative hidden overflow-hidden rounded-[24px] border border-[#DADADA] bg-white md:block">
             <div className={`grid ${gridCols} items-center border-b-4 border-[#F4F4F4] bg-[#083F92] px-6 py-4 text-[13px] font-bold leading-5 text-white`}>
               <span>UserId</span>
               <span>Name</span>
@@ -205,15 +218,6 @@ function TournamentParticipantsContent({
               ))
             )}
 
-            {totalPages > 1 && (
-              <div className="absolute bottom-4 right-6 rounded-full border border-[#DADADA] bg-white px-3 py-2 shadow-sm">
-                <CustomPagination
-                  currentPage={page}
-                  totalPages={totalPages}
-                  onPageChange={setPage}
-                />
-              </div>
-            )}
           </div>
 
           {/* phone: one card per player, then the compact pager */}
@@ -270,26 +274,24 @@ function TournamentParticipantsContent({
               </ul>
             )}
 
-            {totalPages > 1 && (
-              <div className="mt-5">
-                <CustomPagination
-                  currentPage={page}
-                  totalPages={totalPages}
-                  onPageChange={setPage}
-                />
-              </div>
-            )}
           </div>
+
+          <InfiniteScrollFooter
+            hasNextPage={hasNextPage}
+            isFetchingNextPage={isFetchingNextPage}
+            isFetchNextPageError={isFetchNextPageError}
+            fetchNextPage={fetchNextPage}
+            itemCount={participants.length}
+            label="participant"
+          />
           </>
         )}
 
         {isModalOpen && (
-          <UpcomingTournamentsModal
+          <SelectTournamentDialog
+            selectedId={tournamentId}
             onClose={() => setIsModalOpen(false)}
-            onSelect={(id) => {
-              setIsModalOpen(false);
-              router.push(`${pathname}?tournamentId=${id}`);
-            }}
+            onSelect={selectTournament}
           />
         )}
       </div>

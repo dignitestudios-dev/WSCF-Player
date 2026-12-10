@@ -1,19 +1,21 @@
 "use client";
 
-import { useState } from "react";
 import { DEFAULT_REDIRECT } from "@/config/routes";
-import { useMyTournamentsQuery } from "@/features/tournaments/api/tournaments.queries";
+import { useInfiniteMyTournamentsQuery } from "@/features/tournaments/api/tournaments.queries";
 
 export function useRegisteredTournaments() {
-  const [page, setPage] = useState(1);
+  const {
+    data,
+    isPending,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+  } = useInfiniteMyTournamentsQuery();
 
-  const { data, isPending } = useMyTournamentsQuery({
-    page,
-    limit: 10,
-  });
-
-  const registrations = data?.data?.registrations || [];
-  const pagination = data?.pagination;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const registrations: any[] = data?.pages.flatMap((page) => page.data?.registrations ?? []) ?? [];
+  const totalItems: number = data?.pages[0]?.pagination?.totalItems ?? 0;
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const tournaments: RegisteredTournament[] = registrations.map((reg: any) => ({
@@ -35,9 +37,11 @@ export function useRegisteredTournaments() {
   return {
     tournaments,
     isPending,
-    page,
-    setPage,
-    pagination,
+    totalItems,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
     backHref: DEFAULT_REDIRECT,
   };
 }

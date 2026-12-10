@@ -1,5 +1,27 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { LIST_BATCH_SIZE, useInfiniteList } from "@/hooks/use-infinite-list";
 import { getTournaments, getTournamentParticipants, getTournamentDetails, getEligibleDivisions, getMyTournaments, registerForTournament, getMyTournamentRegistration } from "@/features/tournaments/api/tournaments.service";
+
+export function useInfiniteTournamentsQuery(
+  params: Omit<GetTournamentsParams, "page" | "limit">
+) {
+  return useInfiniteList({
+    queryKey: ["tournaments", "infinite", params],
+    fetchPage: (page) => getTournaments({ ...params, page, limit: LIST_BATCH_SIZE }),
+  });
+}
+
+export function useInfiniteTournamentParticipantsQuery(
+  tournamentId: string,
+  search?: string
+) {
+  return useInfiniteList({
+    queryKey: ["tournamentParticipants", tournamentId, "infinite", { search }],
+    fetchPage: (page) =>
+      getTournamentParticipants(tournamentId, { page, limit: LIST_BATCH_SIZE, search }),
+    enabled: !!tournamentId,
+  });
+}
 
 export function useTournamentsQuery(params: GetTournamentsParams) {
   return useQuery({
@@ -47,10 +69,10 @@ export function useTournamentRegistrationMutation(tournamentId: string) {
   });
 }
 
-export function useMyTournamentsQuery(params: { page: number; limit: number; search?: string }) {
-  return useQuery({
-    queryKey: ["myTournaments", params],
-    queryFn: () => getMyTournaments(params),
+export function useInfiniteMyTournamentsQuery() {
+  return useInfiniteList({
+    queryKey: ["myTournaments", "infinite"],
+    fetchPage: (page) => getMyTournaments({ page, limit: LIST_BATCH_SIZE }),
   });
 }
 

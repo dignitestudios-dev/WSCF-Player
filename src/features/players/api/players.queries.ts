@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { LIST_BATCH_SIZE, useInfiniteList } from "@/hooks/use-infinite-list";
 import { getUserProfile, getUserTournamentHistory, getUsers, getMatchSuggestions } from "@/features/players/api/players.service";
 
 export function useMatchSuggestionsQuery() {
@@ -16,20 +17,18 @@ export function useUserProfileQuery(userId: string) {
   });
 }
 
-export function useUserTournamentHistoryQuery(
-  userId: string,
-  params: { page: number; limit: number; status?: string }
-) {
-  return useQuery({
-    queryKey: ["userTournamentHistory", userId, params],
-    queryFn: () => getUserTournamentHistory(userId, params),
+export function useInfiniteUserTournamentHistoryQuery(userId: string, status?: string) {
+  return useInfiniteList({
+    queryKey: ["userTournamentHistory", userId, "infinite", { status }],
+    fetchPage: (page) =>
+      getUserTournamentHistory(userId, { page, limit: LIST_BATCH_SIZE, status }),
     enabled: !!userId,
   });
 }
 
-export function useUsersQuery(params: { page: number; limit: number; search?: string }) {
-  return useQuery({
-    queryKey: ["users", params],
-    queryFn: () => getUsers(params),
+export function useInfiniteUsersQuery(search?: string) {
+  return useInfiniteList({
+    queryKey: ["users", "infinite", { search }],
+    fetchPage: (page) => getUsers({ page, limit: LIST_BATCH_SIZE, search }),
   });
 }

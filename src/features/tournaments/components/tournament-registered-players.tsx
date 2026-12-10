@@ -4,11 +4,11 @@ import { TeamText } from "./team-text";
 import Link from "next/link";
 import { getDashboardPlayerProfileRoute } from "@/config/routes";
 import { useTournamentRegisteredPlayers } from "@/features/tournaments/hooks/use-tournament-registered-players";
-import { useTournamentParticipantsQuery, useTournamentDetailsQuery } from "@/features/tournaments/api/tournaments.queries";
+import { useInfiniteTournamentParticipantsQuery, useTournamentDetailsQuery } from "@/features/tournaments/api/tournaments.queries";
 import { useState, useEffect } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import ParticipantCards from "@/features/tournaments/components/participant-cards";
-import { CustomPagination } from "@/components/ui/custom-pagination";
+import { InfiniteScrollFooter } from "@/components/ui/infinite-scroll-footer";
 import {
   getDivisionCell,
   getTeamCell,
@@ -50,24 +50,24 @@ export default function TournamentRegisteredPlayers({ tournamentId }: Tournament
   
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
-  const [page, setPage] = useState(1);
 
   useEffect(() => {
     const handler = setTimeout(() => {
       setDebouncedQuery(query);
-      setPage(1);
     }, 500);
     return () => clearTimeout(handler);
   }, [query]);
 
-  const { data, isPending } = useTournamentParticipantsQuery(tournamentId, {
-    page,
-    limit: 10,
-    search: debouncedQuery,
-  });
+  const {
+    data,
+    isPending,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+  } = useInfiniteTournamentParticipantsQuery(tournamentId, debouncedQuery);
 
-  const apiParticipants = data?.data.participants || [];
-  const pagination = data?.pagination;
+  const apiParticipants = data?.pages.flatMap((page) => page.data.participants) ?? [];
   const tournament = detailsData?.data.tournament;
 
   if (isDetailsPending) {
@@ -214,22 +214,17 @@ export default function TournamentRegisteredPlayers({ tournamentId }: Tournament
         <ParticipantCards
           participants={apiParticipants}
           isPending={isPending}
-          startIndex={((pagination?.currentPage ?? 1) - 1) * 10}
           skeletonCount={6}
         />
 
-        {pagination && pagination.totalPages > 0 && (
-          <div className="mt-6 flex flex-col gap-3 md:mt-8 md:flex-row md:items-center md:justify-between">
-            <p className="hidden text-base text-[#083F92] md:block">
-              You are on page {pagination.currentPage} of {pagination.totalPages} Pages
-            </p>
-            <CustomPagination
-              currentPage={pagination.currentPage}
-              totalPages={pagination.totalPages}
-              onPageChange={setPage}
-            />
-          </div>
-        )}
+        <InfiniteScrollFooter
+          hasNextPage={hasNextPage}
+          isFetchingNextPage={isFetchingNextPage}
+          isFetchNextPageError={isFetchNextPageError}
+          fetchNextPage={fetchNextPage}
+          itemCount={apiParticipants.length}
+          label="player"
+        />
       </div>
     </div>
   );

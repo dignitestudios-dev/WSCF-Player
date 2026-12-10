@@ -2,29 +2,29 @@
 
 import { useState, useEffect } from "react";
 import { AUTH_REDIRECT } from "@/config/routes";
-import { useUsersQuery } from "@/features/players/api/players.queries";
+import { useInfiniteUsersQuery } from "@/features/players/api/players.queries";
 
 export function usePlayersRatingLookup() {
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
-  const [page, setPage] = useState(1);
 
   useEffect(() => {
     const handler = setTimeout(() => {
       setDebouncedQuery(query);
-      setPage(1);
     }, 500);
     return () => clearTimeout(handler);
   }, [query]);
 
-  const { data, isPending } = useUsersQuery({
-    page,
-    limit: 10,
-    search: debouncedQuery,
-  });
+  const {
+    data,
+    isPending,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+  } = useInfiniteUsersQuery(debouncedQuery);
 
-  const apiUsers = data?.data?.users || [];
-  const pagination = data?.data?.pagination;
+  const apiUsers = data?.pages.flatMap((page) => page.data?.users ?? []) ?? [];
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const filteredPlayers = apiUsers.map((user: any) => {
@@ -49,9 +49,10 @@ export function usePlayersRatingLookup() {
     setQuery,
     filteredPlayers,
     isPending,
-    page,
-    setPage,
-    pagination,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
     backHref: AUTH_REDIRECT,
   };
 }

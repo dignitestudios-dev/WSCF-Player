@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { InfiniteScrollFooter } from "@/components/ui/infinite-scroll-footer";
 import LoginShell from "@/features/auth/components/login-shell";
 import LoginBackButton from "@/features/auth/components/login-back-button";
 import { usePlayersRatingLookup } from "@/features/auth/hooks/use-players-rating-lookup";
@@ -16,7 +17,17 @@ function SearchIcon() {
 }
 
 export default function PlayersRatingLookup() {
-  const { query, setQuery, filteredPlayers, isPending, backHref } = usePlayersRatingLookup();
+  const {
+    query,
+    setQuery,
+    filteredPlayers,
+    isPending,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+    backHref,
+  } = usePlayersRatingLookup();
 
   return (
     <LoginShell
@@ -83,6 +94,15 @@ export default function PlayersRatingLookup() {
             ))
           )}
         </div>
+
+        <InfiniteScrollFooter
+          hasNextPage={hasNextPage}
+          isFetchingNextPage={isFetchingNextPage}
+          isFetchNextPageError={isFetchNextPageError}
+          fetchNextPage={fetchNextPage}
+          itemCount={filteredPlayers.length}
+          label="player"
+        />
       </div>
     </LoginShell>
   );

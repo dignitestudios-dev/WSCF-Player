@@ -6,7 +6,7 @@ import {
   DEFAULT_REDIRECT,
   getTournamentDetailsRoute,
 } from "@/config/routes";
-import { useTournamentParticipantsQuery } from "@/features/tournaments/api/tournaments.queries";
+import { useInfiniteTournamentParticipantsQuery } from "@/features/tournaments/api/tournaments.queries";
 import {
   getDivisionCell,
   getTeamCell,
@@ -18,7 +18,6 @@ export function useTournamentParticipants(options?: {
 }) {
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
-  const [page, setPage] = useState(1);
 
   const context = options?.context ?? "auth";
   const tournamentId = options?.tournamentId;
@@ -33,24 +32,21 @@ export function useTournamentParticipants(options?: {
   useEffect(() => {
     const handler = setTimeout(() => {
       setDebouncedQuery(query);
-      setPage(1);
     }, 300);
     return () => clearTimeout(handler);
   }, [query]);
 
-  const { data, isPending, isError } = useTournamentParticipantsQuery(
-    tournamentId || "",
-    {
-      page,
-      limit: 10,
-      search: debouncedQuery,
-    }
-  );
+  const {
+    data,
+    isPending,
+    isError,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+  } = useInfiniteTournamentParticipantsQuery(tournamentId || "", debouncedQuery);
 
-  const apiParticipants = data?.data?.participants || [];
-  const pagination = data?.pagination;
-  const totalPages = pagination?.totalPages || 1;
-  const currentPage = pagination?.currentPage || 1;
+  const apiParticipants = data?.pages.flatMap((page) => page.data.participants) ?? [];
 
   const formattedParticipants = apiParticipants.map((p: any) => ({
     id: p.user?._id || p._id,
@@ -71,9 +67,10 @@ export function useTournamentParticipants(options?: {
     query,
     setQuery,
     participants: formattedParticipants,
-    page: currentPage,
-    totalPages,
-    setPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
     backHref,
     context,
     isPending,

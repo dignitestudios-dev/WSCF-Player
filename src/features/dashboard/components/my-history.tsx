@@ -4,8 +4,9 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CustomPagination } from "@/components/ui/custom-pagination";
+import { InfiniteScrollFooter } from "@/components/ui/infinite-scroll-footer";
 import { useMyHistory } from "@/features/dashboard/hooks/use-my-history";
+import { ResultDocumentLinks } from "@/features/tournaments/components/result-document-links";
 
 function BackIcon({ className }: { className?: string }) {
   return (
@@ -29,7 +30,7 @@ function BackIcon({ className }: { className?: string }) {
 }
 
 const GRID_COLS =
-  "grid grid-cols-[minmax(140px,1.4fr)_100px_100px_80px_80px_110px_80px] gap-4";
+  "grid grid-cols-[minmax(140px,1.4fr)_100px_100px_80px_80px_110px_130px] gap-4";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type HistoryRow = any;
@@ -49,13 +50,23 @@ function Place({ tournament }: { tournament: HistoryRow }) {
   );
 }
 
-/** Until the results are published there is nothing behind this, so it says so. */
-const pointsLabel = (tournament: HistoryRow) =>
-  tournament.hasResult ? `${tournament.points ?? "-"} pts` : "Awaiting results";
+/**
+ * What the results column says when there is no document to open. Until the
+ * results are published there is nothing behind the row, so it says so.
+ */
+const noDocumentLabel = (tournament: HistoryRow) =>
+  tournament.hasResult ? "-" : "Awaiting results";
 
 export default function MyHistory() {
-  const { tournaments, page, totalPages, setPage, backHref, isPending } =
-    useMyHistory();
+  const {
+    tournaments,
+    backHref,
+    isPending,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+  } = useMyHistory();
 
   return (
     <div className="mx-auto max-w-[1240px] px-4 pb-12 pt-4 md:px-6 md:pt-8 lg:px-0">
@@ -76,7 +87,7 @@ export default function MyHistory() {
 
       {/* md and up: the table */}
       <div className="hidden overflow-x-auto bg-white md:block">
-        <div className="min-w-[900px]">
+        <div className="min-w-[920px]">
           <div
             className={`${GRID_COLS} rounded-t-[12px] bg-[#083F92] px-6 py-3 text-base font-medium leading-[22px] text-white`}
           >
@@ -86,7 +97,7 @@ export default function MyHistory() {
             <span>Year</span>
             <span>Rating</span>
             <span>Place</span>
-            <span>Points</span>
+            <span>Results</span>
           </div>
 
           {isPending ? (
@@ -120,8 +131,16 @@ export default function MyHistory() {
                 <span>
                   <Place tournament={tournament} />
                 </span>
-                <span className="text-left font-semibold">
-                  {pointsLabel(tournament)}
+                <span>
+                  {tournament.resultDocumentId ? (
+                    <ResultDocumentLinks
+                      variant="icon"
+                      tournamentId={tournament.resultDocumentId}
+                      tournamentName={tournament.name}
+                    />
+                  ) : (
+                    noDocumentLabel(tournament)
+                  )}
                 </span>
               </div>
             ))
@@ -166,7 +185,7 @@ export default function MyHistory() {
                     ) : null}
                   </div>
 
-                  <dl className="mt-3 grid grid-cols-3 gap-2 rounded-xl bg-[#F7F6FF] px-2 py-3 text-center">
+                  <dl className="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-[#F7F6FF] px-2 py-3 text-center">
                     <div>
                       <dt className="text-[11px] text-[#636363]">Rating</dt>
                       <dd className="text-sm font-semibold text-[#083F92]">
@@ -179,13 +198,19 @@ export default function MyHistory() {
                         {tournament.place ?? "-"}
                       </dd>
                     </div>
-                    <div>
-                      <dt className="text-[11px] text-[#636363]">Points</dt>
-                      <dd className="text-sm font-semibold text-[#083F92]">
-                        {pointsLabel(tournament)}
-                      </dd>
-                    </div>
                   </dl>
+                  {tournament.resultDocumentId ? (
+                    <ResultDocumentLinks
+                      variant="button"
+                      className="mt-3"
+                      tournamentId={tournament.resultDocumentId}
+                      tournamentName={tournament.name}
+                    />
+                  ) : tournament.hasResult ? null : (
+                    <p className="mt-3 text-center text-xs font-semibold text-[#5C5C6B]">
+                      Awaiting results
+                    </p>
+                  )}
                 </Card>
               </li>
             ))}
@@ -197,16 +222,14 @@ export default function MyHistory() {
         )}
       </div>
 
-      <div className="mt-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <p className="hidden text-base leading-6 text-[#083F92] md:block">
-          You are on page {page} of {totalPages} {totalPages === 1 ? "Page" : "Pages"}
-        </p>
-        <CustomPagination
-          currentPage={page}
-          totalPages={totalPages}
-          onPageChange={setPage}
-        />
-      </div>
+      <InfiniteScrollFooter
+        hasNextPage={hasNextPage}
+        isFetchingNextPage={isFetchingNextPage}
+        isFetchNextPageError={isFetchNextPageError}
+        fetchNextPage={fetchNextPage}
+        itemCount={tournaments.length}
+        label="tournament"
+      />
     </div>
   );
 }

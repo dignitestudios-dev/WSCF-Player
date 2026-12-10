@@ -46,6 +46,8 @@ interface GetTournamentsParams {
   limit: number;
   search?: string;
   status?: "upcoming" | "ongoing" | "completed" | "cancelled";
+  /** Also list tournaments the signed-in player has already entered. */
+  includeRegistered?: boolean;
 }
 
 interface TournamentParticipantApiData {

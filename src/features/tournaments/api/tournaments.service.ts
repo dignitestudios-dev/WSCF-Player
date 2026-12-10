@@ -5,6 +5,7 @@ export async function getTournaments({
   limit,
   search,
   status,
+  includeRegistered,
 }: GetTournamentsParams): Promise<TournamentsApiResponse> {
   const { data } = await axiosInstance.get<TournamentsApiResponse>("/tournament", {
     params: {
@@ -12,6 +13,7 @@ export async function getTournaments({
       limit,
       search: search || undefined,
       status: status || undefined,
+      includeRegistered: includeRegistered || undefined,
     },
   });
 

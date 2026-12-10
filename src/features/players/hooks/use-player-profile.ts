@@ -7,7 +7,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useAuthUserQuery } from "@/features/auth/api/auth.queries";
 import {
   useUserProfileQuery,
-  useUserTournamentHistoryQuery,
+  useInfiniteUserTournamentHistoryQuery,
 } from "@/features/players/api/players.queries";
 
 export function usePlayerProfile() {
@@ -26,17 +26,23 @@ export function usePlayerProfile() {
   });
 
   const { data: userProfileData, isLoading: isLoadingProfile } = useUserProfileQuery(playerId);
-  const { data: historyData, isLoading: isLoadingHistory } = useUserTournamentHistoryQuery(
-    playerId,
-    { page: 1, limit: 5, status: "completed" }
-  );
+  const {
+    data: historyData,
+    isLoading: isLoadingHistory,
+    isLoadingError: isHistoryError,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+    refetch: refetchHistory,
+  } = useInfiniteUserTournamentHistoryQuery(playerId, "completed");
 
   // The page is about a player — a child. `user` on this response is the
   // parent account behind them, which is where the address lives; the name,
   // grade and rating are the player's own.
   const profileData = userProfileData?.data?.player ?? userProfileData?.data?.playerProfile;
   const account = userProfileData?.data?.user ?? profileData?.account;
-  const history = historyData?.data?.history || [];
+  const history = historyData?.pages.flatMap((page) => page.data?.history ?? []) ?? [];
 
   const currentAccount = authUserData?.data?.user ?? authUser;
   const currentChildProfile = authUserData?.data?.playerProfile;
@@ -80,7 +86,7 @@ export function usePlayerProfile() {
     status: profileData?.status || "-",
     team: profileData?.team?.name || "-",
     avatarUrl: account?.profilePicture || fallbackAvatar,
-    // A history row carries its rating and points under `result`, which stays
+    // A history row carries its rating and place under `result`, which stays
     // null until that tournament's results are published. Reading them off the
     // row itself — as this used to — found nothing and printed "-" for every
     // tournament the player had ever played.
@@ -90,6 +96,7 @@ export function usePlayerProfile() {
       return {
         id: t._id || Math.random().toString(),
         name: t.tournament?.title || "Unknown Tournament",
+        division: t.division?.name || "-",
         date: t.tournament?.date
           ? new Date(t.tournament.date).toLocaleDateString("en-US", {
               month: "short",
@@ -105,9 +112,12 @@ export function usePlayerProfile() {
           result?.rating != null && result?.previousRating != null
             ? result.rating - result.previousRating
             : null,
-        points: result?.points ?? "-",
         place: result?.place ?? null,
         hasResult: Boolean(result),
+        // Set once the tournament's results PDF has been published.
+        resultDocumentId: t.tournament?.hasResultsDocument
+          ? (t.tournament._id as string)
+          : null,
       };
     }),
   };
@@ -116,6 +126,17 @@ export function usePlayerProfile() {
     player,
     isMine,
     isLoading: isLoadingProfile || isLoadingHistory,
+    history: {
+      hasNextPage,
+      isFetchingNextPage,
+      isFetchNextPageError,
+      fetchNextPage,
+      totalItems: historyData?.pages[0]?.pagination?.totalItems || 0,
+      isError: isHistoryError,
+      retry: () => {
+        refetchHistory();
+      },
+    },
     backHref: backHrefParam || (fromDashboard ? DASHBOARD_PLAYERS_RATING_ROUTE : PLAYERS_RATING_ROUTE),
   };
 }
