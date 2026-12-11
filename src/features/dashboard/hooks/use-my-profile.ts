@@ -64,6 +64,7 @@ export function useMyProfile() {
       "/images/images.png",
     currentRating: playerProfile?.rating || 0,
     ratingStatus: playerProfile?.ratingStatus,
+    ratingSource: playerProfile?.ratingSource,
     enrolledTournaments: enrolledCount,
     historyScore: String(historyCount).padStart(2, "0"),
     parent: {

@@ -3,6 +3,8 @@
 import TournamentCardSkeleton from "@/features/tournaments/components/tournament-card-skeleton";
 import { useState } from "react";
 import Link from "next/link";
+import RatingNote from "@/features/players/components/rating-note";
+import { formatRating } from "@/features/players/rating-info";
 import Image from "next/image";
 import {
   DASHBOARD_PLAYERS_RATING_ROUTE,
@@ -147,7 +149,12 @@ export default function DashboardOverview() {
               </span>
             </div>
           ) : (
-            <p className="mt-2 text-[40px] font-semibold leading-[54px] text-[#083F92]">{summary.currentRating}</p>
+            <>
+              <p className="mt-2 text-[40px] font-semibold leading-[54px] text-[#083F92]">
+                {formatRating(summary.ratingStatus, summary.currentRating)}
+              </p>
+              <RatingNote source={summary.ratingSource} />
+            </>
           )}
           <div className="mt-6 flex flex-col gap-3">
             {isSummaryLoading ? (

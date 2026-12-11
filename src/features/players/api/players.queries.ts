@@ -1,13 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { LIST_BATCH_SIZE, useInfiniteList } from "@/hooks/use-infinite-list";
-import { getUserProfile, getUserTournamentHistory, getUsers, getMatchSuggestions } from "@/features/players/api/players.service";
-
-export function useMatchSuggestionsQuery() {
-  return useQuery({
-    queryKey: ["matchSuggestions"],
-    queryFn: () => getMatchSuggestions(),
-  });
-}
+import { getUserProfile, getUserTournamentHistory, getUsers } from "@/features/players/api/players.service";
 
 export function useUserProfileQuery(userId: string) {
   return useQuery({

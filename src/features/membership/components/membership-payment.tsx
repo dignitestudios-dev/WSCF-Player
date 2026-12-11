@@ -7,7 +7,6 @@ import { DEFAULT_REDIRECT, VERIFY_EMAIL_PROMPT_ROUTE } from "@/config/routes";
 import { shouldShowVerifyPrompt } from "@/features/auth/verify-prompt";
 import { useActivePlayer } from "@/features/players/use-active-player";
 import {
-  CLAIM_RATINGS_ROUTE,
   SELECT_PLAYER_ROUTE,
 } from "@/features/players/routes";
 import { useMembershipCheckout } from "@/features/membership/hooks/use-membership-checkout";
@@ -74,7 +73,7 @@ export default function MembershipPayment() {
   const [isCheckingCoupon, setIsCheckingCoupon] = useState(false);
   const { handleProceedToPayment, isPending } = useMembershipCheckout();
   const { data: quote, isLoading } = useMembershipQuoteQuery();
-  const { account, children, needsMasterFileCheck } = useActivePlayer();
+  const { account, children } = useActivePlayer();
 
   const players = quote?.players ?? [];
   const unitPrice = quote?.unitPrice ?? 5;
@@ -101,9 +100,8 @@ export default function MembershipPayment() {
    * straight back. Invalidating it means the guard re-reads the same truth the
    * quote is reporting.
    *
-   * Where they go next matches the post-payment screen: ratings first, since
-   * every player has to be answered for before any of them can be shown; then
-   * the picker if there is a choice to make; otherwise the dashboard.
+   * Where they go next matches the post-payment screen: the picker if there is
+   * a choice to make; otherwise the dashboard.
    */
   useEffect(() => {
     if (!nothingToPay || hasRedirected.current) return;
@@ -113,14 +111,12 @@ export default function MembershipPayment() {
 
     const destination = shouldShowVerifyPrompt(account)
       ? VERIFY_EMAIL_PROMPT_ROUTE
-      : needsMasterFileCheck
-        ? CLAIM_RATINGS_ROUTE
-        : children.length > 1
+      : children.length > 1
           ? SELECT_PLAYER_ROUTE
           : DEFAULT_REDIRECT;
 
     router.replace(destination);
-  }, [nothingToPay, needsMasterFileCheck, children.length, account, router, queryClient]);
+  }, [nothingToPay, children.length, account, router, queryClient]);
 
   if (nothingToPay) {
     // Everything is covered; the redirect above is already running. Showing a

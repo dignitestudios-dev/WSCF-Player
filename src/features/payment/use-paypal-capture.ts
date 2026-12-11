@@ -156,9 +156,13 @@ export function usePaypalCapture(): CaptureResult {
 
     const run = async () => {
       try {
-        const { data } = await axiosInstance.post("/payment/paypal/capture", {
-          orderId,
-        });
+        // Capturing also grants and rates every child, so it needs longer than
+        // the default 10 seconds.
+        const { data } = await axiosInstance.post(
+          "/payment/paypal/capture",
+          { orderId },
+          { timeout: 30000 },
+        );
 
         const result = data?.data;
         if (result?.paid) return finish("paid", null);

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSendVerificationLinkMutation } from "@/features/auth/api/auth.mutations";
 import { DEFAULT_REDIRECT } from "@/config/routes";
-import { CLAIM_RATINGS_ROUTE, SELECT_PLAYER_ROUTE } from "@/features/players/routes";
+import { SELECT_PLAYER_ROUTE } from "@/features/players/routes";
 import { markVerifyPromptSeen } from "@/features/auth/verify-prompt";
 import { useActivePlayer } from "@/features/players/use-active-player";
 import { showApiErrorToast, showApiSuccessToast } from "@/lib/api-toast";
@@ -18,17 +18,13 @@ import { showApiErrorToast, showApiSuccessToast } from "@/lib/api-toast";
  */
 export default function VerifyEmailPrompt() {
   const router = useRouter();
-  const { account, children, needsMasterFileCheck, isLoading } = useActivePlayer();
+  const { account, children, isLoading } = useActivePlayer();
   const { mutate: sendLink, isPending } = useSendVerificationLinkMutation();
   const [sent, setSent] = useState(false);
 
-  // Same order as before the prompt existed: ratings first, then the picker
-  // if there is a choice, otherwise the dashboard.
-  const destination = needsMasterFileCheck
-    ? CLAIM_RATINGS_ROUTE
-    : children.length > 1
-      ? SELECT_PLAYER_ROUTE
-      : DEFAULT_REDIRECT;
+  // The picker if there is a choice to make, otherwise the dashboard.
+  const destination =
+    children.length > 1 ? SELECT_PLAYER_ROUTE : DEFAULT_REDIRECT;
   const alreadyVerified = Boolean(account?.isEmailVerified);
 
   useEffect(() => {

@@ -101,11 +101,6 @@ export const pageMetadata = {
     description:
       "Add another child to your WSCF account and purchase their membership.",
   },
-  claimRatings: {
-    title: "Link Player Records",
-    description:
-      "Link each of your players to their existing WSCF record so their rating carries across.",
-  },
   membershipCancel: {
     title: "Membership Payment Cancelled",
     description:

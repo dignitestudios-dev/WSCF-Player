@@ -5,6 +5,8 @@ import EditProfileModal from "@/features/dashboard/components/edit-profile-modal
 import { MY_HISTORY_ROUTE, REGISTERED_TOURNAMENTS_ROUTE } from "@/config/routes";
 import { useMyProfile } from "@/features/dashboard/hooks/use-my-profile";
 import { Skeleton } from "@/components/ui/skeleton";
+import RatingNote from "@/features/players/components/rating-note";
+import { formatRating } from "@/features/players/rating-info";
 
 function ParentIcon() {
   return (
@@ -258,9 +260,12 @@ export default function MyProfile() {
                 </p>
               </div>
             ) : (
-              <p className="absolute inset-0 flex items-center justify-center text-[36px] font-semibold leading-[49px] text-white">
-                {profile.currentRating}
-              </p>
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center">
+                <p className="text-[36px] font-semibold leading-[49px] text-white">
+                  {formatRating(profile.ratingStatus, profile.currentRating)}
+                </p>
+                <RatingNote source={profile.ratingSource} onDark />
+              </div>
             )}
           </div>
         </div>

@@ -71,7 +71,6 @@ export function useActivePlayer() {
     /** No picker and no switch option for an only child. */
     hasMultiplePlayers: children.length > 1,
     needsMembershipPayment: Boolean(data?.data?.needsMembershipPayment),
-    needsMasterFileCheck: Boolean(data?.data?.needsMasterFileCheck),
     isLoading,
     switchTo,
   };

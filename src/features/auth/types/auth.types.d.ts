@@ -71,6 +71,7 @@ interface PlayerChild {
    * has looked them up yet — different from a confirmed rating of 0.
    */
   ratingStatus?: "pending" | "assigned" | "unrated";
+  ratingSource?: import("@/features/players/rating-info").RatingSource;
   masterFileChecked?: boolean;
   masterPlayerId?: string | null;
   /** Barring is per player: a sibling can be active alongside a barred one. */
@@ -111,7 +112,6 @@ interface User {
   /** A child still has no active membership, so the account owes money. */
   needsMembershipPayment?: boolean;
   /** A child has not been through the master players file lookup yet. */
-  needsMasterFileCheck?: boolean;
 }
 
 interface LoginResponse extends User {

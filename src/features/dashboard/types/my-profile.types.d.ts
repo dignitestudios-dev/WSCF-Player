@@ -32,6 +32,7 @@ interface MyProfile {
    * has looked them up yet, which is different from a confirmed 0.
    */
   ratingStatus?: "pending" | "assigned" | "unrated";
+  ratingSource?: import("@/features/players/rating-info").RatingSource;
   enrolledTournaments: number;
   historyScore: string;
   /** The primary guardian, for the read-only profile card. */

@@ -2,10 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useActivePlayer } from "@/features/players/use-active-player";
-import {
-  CLAIM_RATINGS_ROUTE,
-  SELECT_PLAYER_ROUTE,
-} from "@/features/players/routes";
+import { SELECT_PLAYER_ROUTE } from "@/features/players/routes";
+import RatingNote from "@/features/players/components/rating-note";
+import { formatRating } from "@/features/players/rating-info";
 import { DEFAULT_REDIRECT, VERIFY_EMAIL_PROMPT_ROUTE } from "@/config/routes";
 import { shouldShowVerifyPrompt } from "@/features/auth/verify-prompt";
 import { usePaypalCapture } from "@/features/payment/use-paypal-capture";
@@ -21,24 +20,17 @@ import { usePaypalCapture } from "@/features/payment/use-paypal-capture";
  */
 export default function MembershipSuccessContent() {
   const router = useRouter();
-  const { account, children, needsMasterFileCheck, isLoading } = useActivePlayer();
+  const { account, children, isLoading } = useActivePlayer();
   const { state, message, retry } = usePaypalCapture();
 
   const playerCount = children.length;
 
   const handleContinue = () => {
     // First time through, offer to verify the email. It is skippable and
-    // nothing depends on it; the prompt itself continues to ratings / the
-    // player picker / the dashboard.
+    // nothing depends on it; the prompt itself continues to the player picker
+    // or the dashboard.
     if (shouldShowVerifyPrompt(account)) {
       router.push(VERIFY_EMAIL_PROMPT_ROUTE);
-      return;
-    }
-
-    // Ratings first: every player has to be answered for before the app can
-    // meaningfully show any of them.
-    if (needsMasterFileCheck) {
-      router.push(CLAIM_RATINGS_ROUTE);
       return;
     }
 
@@ -46,7 +38,7 @@ export default function MembershipSuccessContent() {
   };
 
   // The account is re-read on arrival — how many players were just paid for,
-  // and whether any lookups are still outstanding, both come from it. Showing
+  // and what rating each was given, both come from it. Showing
   // the finished screen before that lands would state a player count that then
   // changes under the reader.
   if (isLoading || state === "verifying") {
@@ -66,6 +58,11 @@ export default function MembershipSuccessContent() {
   // `idle` means no order id in the URL, which is how this page is reached
   // when nothing needed paying.
   const confirmed = state === "paid" || state === "idle";
+  const ratedPlayers = confirmed
+    ? children.filter(
+        (child) => child.hasActiveMembership && child.ratingStatus !== "pending",
+      )
+    : [];
 
   return (
     <div className="flex w-full flex-col items-center gap-[26px]">
@@ -115,6 +112,32 @@ export default function MembershipSuccessContent() {
               : "Your membership payment was successful!")}
         </p>
       </div>
+
+      {ratedPlayers.length > 0 && (
+        <section className="w-full" aria-labelledby="player-ratings">
+          <h2 id="player-ratings" className="mb-3 text-sm font-semibold text-[#083F92]">
+            {ratedPlayers.length > 1 ? "Player ratings" : "Player rating"}
+          </h2>
+          <ul className="flex max-h-[260px] flex-col gap-2 overflow-y-auto">
+            {ratedPlayers.map((child) => (
+              <li
+                key={child._id}
+                className="flex items-center justify-between gap-4 rounded-[16px] border border-[#DADADA] px-4 py-3"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-[#121111]">
+                    {child.name || `${child.firstName} ${child.lastName}`}
+                  </p>
+                  <RatingNote source={child.ratingSource} />
+                </div>
+                <span className="shrink-0 text-xl font-semibold text-[#083F92]">
+                  {formatRating(child.ratingStatus, child.rating)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <div className="flex w-full flex-col gap-3">
         {failed && (

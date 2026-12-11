@@ -13,10 +13,9 @@ export const PUBLIC_ROUTES = [
   "/auth/tournament-participants",
   "/membership/success",
   "/membership/cancel",
-  "/membership/select-profile",
 ];
-// /players is the picker, the add-a-child flow and the record lookup: all of
-// them need an account, none of them is the dashboard.
+// /players is the picker and the add-a-child flow: both need an account,
+// neither is the dashboard.
 export const PROTECTED_ROUTES = ["/dashboard", "/players"];
 export const AUTH_REDIRECT = "/auth/login";
 export const MEMBER_LOGIN_ROUTE = "/auth/member-login";
@@ -43,12 +42,10 @@ export const MEMBERSHIP_PAYMENT_ROUTE = "/membership/payment";
 export {
   SELECT_PLAYER_ROUTE,
   ADD_PLAYER_ROUTE,
-  CLAIM_RATINGS_ROUTE,
 } from "@/features/players/routes";
 export {
   MEMBERSHIP_SUCCESS_ROUTE,
   MEMBERSHIP_CANCEL_ROUTE,
-  MEMBERSHIP_SELECT_PROFILE_ROUTE,
 } from "@/features/membership/constants/routes";
 export const SET_NEW_PASSWORD_ROUTE = "/auth/set-new-password";
 export const DEFAULT_REDIRECT = "/dashboard";

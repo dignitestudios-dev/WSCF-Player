@@ -1,6 +1,7 @@
 "use client";
 
 import { useAuthUserQuery } from "@/features/auth/api/auth.queries";
+import type { RatingSource } from "@/features/players/rating-info";
 
 export interface DashboardSummary {
   membershipStatus: string;
@@ -9,6 +10,7 @@ export interface DashboardSummary {
   userId: string;
   currentRating: number;
   ratingStatus?: "pending" | "assigned" | "unrated";
+  ratingSource?: RatingSource;
   lastUpdate: string;
   upcomingCount: number;
   nextTournamentAt: string | null;
@@ -120,6 +122,7 @@ export function useDashboard() {
     userId: profile?.membershipId || "N/A",
     currentRating: profile?.rating || 0,
     ratingStatus: profile?.ratingStatus,
+    ratingSource: profile?.ratingSource,
     lastUpdate: lastUpdateDate,
     upcomingCount: upcomingCount,
     nextTournamentAt,

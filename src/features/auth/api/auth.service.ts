@@ -49,7 +49,6 @@ function mapAccount(
     children: (payload.children as PlayerChild[]) ?? [],
     childrenCount: Number(payload.childrenCount ?? 0),
     needsMembershipPayment: Boolean(payload.needsMembershipPayment),
-    needsMasterFileCheck: Boolean(payload.needsMasterFileCheck),
   };
 }
 

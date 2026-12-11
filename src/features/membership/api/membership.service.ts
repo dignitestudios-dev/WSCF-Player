@@ -33,7 +33,10 @@ export async function createMembershipCheckout(
 ): Promise<MembershipCheckoutResponse> {
   const { data } = await axiosInstance.post<MembershipCheckoutApiResponse>(
     "/membership/checkout",
-    payload
+    payload,
+    // A coupon activates and rates every child before answering, which can
+    // pass the default 10 seconds for a larger family.
+    { timeout: 30000 }
   );
 
   if (data.success === false) {

@@ -66,9 +66,11 @@ export default function PlayerCard({
           {player.membershipId ? ` · ${player.membershipId}` : ""}
           {player.ratingStatus === "pending"
             ? " · rating being assigned"
-            : typeof player.rating === "number"
-              ? ` · ${player.rating}`
-              : ""}
+            : player.ratingStatus === "unrated"
+              ? " · Unrated"
+              : typeof player.rating === "number"
+                ? ` · ${player.rating}`
+                : ""}
         </p>
         {isDeactivated ? (
           <span className="mt-1 w-fit rounded-full bg-[#FDECEA] px-2.5 py-0.5 text-xs font-medium text-[#B42318]">

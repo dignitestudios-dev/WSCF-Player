@@ -2,16 +2,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createChild,
   discardUnpaidChildren,
-  getChildMatches,
   getChildren,
-  resolveChildMasterFile,
   updateChild,
   type ChildPayload,
 } from "@/features/players/api/children.service";
 
 export const playersKeys = {
   children: ["players", "children"] as const,
-  matches: (childId: string) => ["players", "matches", childId] as const,
 };
 
 export function useChildrenQuery(enabled = true) {
@@ -64,35 +61,6 @@ export function useDiscardUnpaidChildrenMutation() {
       queryClient.invalidateQueries({ queryKey: playersKeys.children });
       queryClient.invalidateQueries({ queryKey: ["authUser"] });
       queryClient.invalidateQueries({ queryKey: ["membership", "quote"] });
-    },
-  });
-}
-
-export function useChildMatchesQuery(childId: string | null) {
-  return useQuery({
-    queryKey: playersKeys.matches(childId || "none"),
-    queryFn: () => getChildMatches(childId as string),
-    enabled: Boolean(childId),
-    // Claiming is one-shot per child, so a cached list could offer a record
-    // another parent has since taken.
-    staleTime: 0,
-  });
-}
-
-export function useResolveMasterFileMutation() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: ({
-      childId,
-      masterPlayerId,
-    }: {
-      childId: string;
-      masterPlayerId: string | null;
-    }) => resolveChildMasterFile(childId, masterPlayerId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: playersKeys.children });
-      queryClient.invalidateQueries({ queryKey: ["authUser"] });
     },
   });
 }

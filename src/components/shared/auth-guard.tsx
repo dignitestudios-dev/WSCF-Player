@@ -36,11 +36,6 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
   // missing selection only matters when there are several.
   const needsSelection = hasMultiplePlayers && !activePlayer;
 
-  // Ratings are assigned by an admin now, so nobody is sent to the rating
-  // lookup screen. /players/claim-ratings and everything behind it still work
-  // — they are simply not on any path. Put CLAIM_RATINGS_ROUTE back here, and
-  // restore needsMasterFileCheck in the API's account.helper.js, to return to
-  // the parent-driven flow.
   const destination = needsMembershipPayment
     ? MEMBERSHIP_PAYMENT_ROUTE
     : needsSelection
