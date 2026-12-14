@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { LIST_BATCH_SIZE, useInfiniteList } from "@/hooks/use-infinite-list";
-import { getUserProfile, getUserTournamentHistory, getUsers } from "@/features/players/api/players.service";
+import { getDirectory, getDirectoryPlayer, getUserTournamentHistory } from "@/features/players/api/players.service";
 
-export function useUserProfileQuery(userId: string) {
+export function useDirectoryPlayerQuery(playerId: string) {
   return useQuery({
-    queryKey: ["userProfile", userId],
-    queryFn: () => getUserProfile(userId),
-    enabled: !!userId,
+    queryKey: ["directoryPlayer", playerId],
+    queryFn: () => getDirectoryPlayer(playerId),
+    enabled: !!playerId,
   });
 }
 
@@ -19,9 +19,9 @@ export function useInfiniteUserTournamentHistoryQuery(userId: string, status?: s
   });
 }
 
-export function useInfiniteUsersQuery(search?: string) {
+export function useInfiniteDirectoryQuery(search?: string) {
   return useInfiniteList({
-    queryKey: ["users", "infinite", { search }],
-    fetchPage: (page) => getUsers({ page, limit: LIST_BATCH_SIZE, search }),
+    queryKey: ["directory", "infinite", { search }],
+    fetchPage: (page) => getDirectory({ page, limit: LIST_BATCH_SIZE, search }),
   });
 }

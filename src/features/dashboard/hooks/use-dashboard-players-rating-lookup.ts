@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { DEFAULT_REDIRECT } from "@/config/routes";
-import { useInfiniteUsersQuery } from "@/features/players/api/players.queries";
+import { useInfiniteDirectoryQuery } from "@/features/players/api/players.queries";
 
 export function useDashboardPlayersRatingLookup() {
   const [query, setQuery] = useState("");
@@ -22,27 +22,17 @@ export function useDashboardPlayersRatingLookup() {
     isFetchingNextPage,
     isFetchNextPageError,
     fetchNextPage,
-  } = useInfiniteUsersQuery(debouncedQuery);
+  } = useInfiniteDirectoryQuery(debouncedQuery);
 
-  const apiUsers = data?.pages.flatMap((page) => page.data?.users ?? []) ?? [];
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const filteredPlayers = apiUsers.map((user: any) => {
-    // GET /user returns the player row flat — firstName, rating and
-    // membershipId sit at the top level, not under a `playerProfile` key.
-    // Reading a nested one silently produced "Rating: 0" for everybody.
-    const combinedName = [user.firstName, user.lastName]
-      .filter(Boolean)
-      .join(" ");
-
-    return {
-      id: user._id,
-      name: combinedName || user.name || "Unknown Player",
-      userId: user.membershipId || user._id,
-      rating: user.rating ?? 0,
-      team: user.team?.name || "",
-    };
-  });
+  const filteredPlayers = (
+    data?.pages.flatMap((page) => page.data?.players ?? []) ?? []
+  ).map((player) => ({
+    id: player._id,
+    name: player.name || "Unknown Player",
+    userId: player.membershipId || player._id,
+    rating: player.rating ?? 0,
+    team: player.team?.name || "",
+  }));
 
   return {
     query,

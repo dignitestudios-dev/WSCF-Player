@@ -3,10 +3,8 @@
 import { useParams, usePathname, useSearchParams } from "next/navigation";
 import { DASHBOARD_PLAYERS_RATING_ROUTE, PLAYERS_RATING_ROUTE } from "@/config/routes";
 import { parseCalendarDate } from "@/lib/calendar-date";
-import { useAuth } from "@/hooks/use-auth";
-import { useAuthUserQuery } from "@/features/auth/api/auth.queries";
 import {
-  useUserProfileQuery,
+  useDirectoryPlayerQuery,
   useInfiniteUserTournamentHistoryQuery,
 } from "@/features/players/api/players.queries";
 
@@ -18,14 +16,7 @@ export function usePlayerProfile() {
   const fromDashboard = pathname.startsWith("/dashboard/player-profile");
   const backHrefParam = searchParams.get("backHref");
 
-  const { isAuthenticated, user: authUser } = useAuth();
-  // Only query /user/me when authenticated; unauthenticated visitors (e.g. on
-  // /auth/player-profile/[id]) would otherwise trigger a 401 response and redirect.
-  const { data: authUserData } = useAuthUserQuery({
-    enabled: Boolean(isAuthenticated),
-  });
-
-  const { data: userProfileData, isLoading: isLoadingProfile } = useUserProfileQuery(playerId);
+  const { data: profileResponse, isLoading: isLoadingProfile } = useDirectoryPlayerQuery(playerId);
   const {
     data: historyData,
     isLoading: isLoadingHistory,
@@ -37,37 +28,11 @@ export function usePlayerProfile() {
     refetch: refetchHistory,
   } = useInfiniteUserTournamentHistoryQuery(playerId, "completed");
 
-  // The page is about a player — a child. `user` on this response is the
-  // parent account behind them, which is where the address lives; the name,
-  // grade and rating are the player's own.
-  const profileData = userProfileData?.data?.player ?? userProfileData?.data?.playerProfile;
-  const account = userProfileData?.data?.user ?? profileData?.account;
+  const profileData = profileResponse?.data?.player;
   const history = historyData?.pages.flatMap((page) => page.data?.history ?? []) ?? [];
 
-  const currentAccount = authUserData?.data?.user ?? authUser;
-  const currentChildProfile = authUserData?.data?.playerProfile;
-  const currentChildren: PlayerChild[] = authUserData?.data?.children ?? authUser?.children ?? [];
-
-  // A user can only view their own (or their own children's) Date of Birth.
-  const isMine = Boolean(
-    isAuthenticated &&
-    currentAccount && (
-      (account?._id && String(account._id) === String(currentAccount._id)) ||
-      (typeof account === "string" && String(account) === String(currentAccount._id)) ||
-      (currentChildProfile?._id && String(currentChildProfile._id) === String(playerId)) ||
-      (currentChildProfile?.membershipId && String(currentChildProfile.membershipId) === String(playerId)) ||
-      (profileData?._id && currentChildProfile?._id && String(currentChildProfile._id) === String(profileData._id)) ||
-      (profileData?.membershipId && currentChildProfile?.membershipId && String(currentChildProfile.membershipId) === String(profileData.membershipId)) ||
-      currentChildren.some((child) =>
-        Boolean(
-          (child._id && String(child._id) === String(playerId)) ||
-          (child.membershipId && String(child.membershipId) === String(playerId)) ||
-          (profileData?._id && child._id && String(child._id) === String(profileData._id)) ||
-          (profileData?.membershipId && child.membershipId && String(child.membershipId) === String(profileData.membershipId))
-        )
-      )
-    )
-  );
+  // Date of birth is shown to the player's own parent only; the server decides.
+  const isMine = Boolean(profileData?.isMine);
 
   const fallbackAvatar = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23ADADAD"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>`;
 
@@ -76,8 +41,7 @@ export function usePlayerProfile() {
     name: profileData?.name || "-",
     userId: profileData?.membershipId || "-",
     gender: profileData?.gender || "-",
-    // One address per household, held on the account.
-    city: account?.address?.city || "-",
+    city: profileData?.city || "-",
     dateOfBirth: isMine && profileData?.dob
       ? (parseCalendarDate(profileData.dob)?.toLocaleDateString() ?? "-")
       : null,
@@ -85,7 +49,7 @@ export function usePlayerProfile() {
     grade: profileData?.grade || "-",
     status: profileData?.status || "-",
     team: profileData?.team?.name || "-",
-    avatarUrl: account?.profilePicture || fallbackAvatar,
+    avatarUrl: fallbackAvatar,
     // A history row carries its rating and place under `result`, which stays
     // null until that tournament's results are published. Reading them off the
     // row itself — as this used to — found nothing and printed "-" for every
