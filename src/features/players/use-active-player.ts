@@ -68,6 +68,9 @@ export function useActivePlayer() {
     /** The ones that can actually be opened. */
     selectablePlayers,
     activePlayer,
+    /** A coach may have no players yet; a parent always has at least one. */
+    hasPlayers: children.length > 0,
+    isCoach: data?.data?.user?.role === "coach",
     /** No picker and no switch option for an only child. */
     hasMultiplePlayers: children.length > 1,
     needsMembershipPayment: Boolean(data?.data?.needsMembershipPayment),

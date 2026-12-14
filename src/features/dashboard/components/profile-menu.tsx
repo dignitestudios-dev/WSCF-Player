@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import CoachBadge from "@/components/shared/coach-badge";
 import LogoutConfirmModal from "@/features/dashboard/components/logout-confirm-modal";
 import SwitchPlayerDialog from "@/features/players/components/switch-player-dialog";
 import { useActivePlayer } from "@/features/players/use-active-player";
@@ -201,6 +202,7 @@ export default function ProfileMenu() {
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold text-[#121111]">{displayName}</p>
                 <p className="truncate text-xs font-medium text-[#636363]">{email}</p>
+                {account?.role === "coach" && <CoachBadge className="mt-1" />}
               </div>
             </div>
           </div>

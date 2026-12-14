@@ -6,6 +6,8 @@ interface MyProfileParentInfo {
 }
 
 interface MyProfile {
+  /** A coach's player has no parent details to show or edit. */
+  isCoach: boolean;
   name: string;
   /**
    * The child's name as the database stores it. `name` above is the two joined

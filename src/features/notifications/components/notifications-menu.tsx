@@ -21,6 +21,7 @@ import {
   useNotificationsFeedQuery,
   useUnreadCountQuery,
 } from "@/features/notifications/api/notifications.queries";
+import { useActivePlayer } from "@/features/players/use-active-player";
 import { cn } from "@/utils/cn";
 
 /** One icon per kind, so the feed can be scanned rather than read. */
@@ -161,9 +162,11 @@ export default function NotificationsMenu() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
-  const { data: unreadData } = useUnreadCountQuery();
+  // Notifications belong to a player, so there are none to ask for without one.
+  const { hasPlayers } = useActivePlayer();
+  const { data: unreadData } = useUnreadCountQuery(hasPlayers);
   const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } =
-    useNotificationsFeedQuery(open);
+    useNotificationsFeedQuery(open && hasPlayers);
 
   const markRead = useMarkNotificationReadMutation();
   const markAllRead = useMarkAllNotificationsReadMutation();

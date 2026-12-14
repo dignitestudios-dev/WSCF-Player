@@ -227,6 +227,17 @@ export default function MembershipPayment() {
         </button>
       </div>
 
+      {/* A coach is never held here: they can pay for a player later. */}
+      {account?.role === "coach" && (
+        <button
+          type="button"
+          onClick={() => router.push(DEFAULT_REDIRECT)}
+          className="h-12 w-full cursor-pointer text-sm font-semibold text-[#083F92] underline"
+        >
+          Pay later, go to dashboard
+        </button>
+      )}
+
       <button
         type="button"
         onClick={() => setIsLogoutOpen(true)}

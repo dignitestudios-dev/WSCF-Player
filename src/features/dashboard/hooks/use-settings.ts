@@ -24,7 +24,10 @@ export function useSettings() {
 
   const isMembershipActive = authData?.data?.membership?.status === "active";
   const settingsItems = baseSettingsItems.filter(item => 
-    item.id === "renew-membership" ? !isMembershipActive : true
+    item.id === "renew-membership"
+      ? // Nothing to renew for a coach who has no player yet.
+        !isMembershipActive && Boolean(authData?.data?.playerProfile)
+      : true
   ) as SettingsItem[];
 
   function openPolicy(type: PolicyModalType) {

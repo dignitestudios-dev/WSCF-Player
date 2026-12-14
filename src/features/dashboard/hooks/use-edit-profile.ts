@@ -2,7 +2,10 @@
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { editProfileSchema } from "@/features/dashboard/schemas/edit-profile.schema";
+import {
+  coachPlayerSchema,
+  editProfileSchema,
+} from "@/features/dashboard/schemas/edit-profile.schema";
 
 function profileToFormValues(profile: MyProfile): EditProfileFields {
   return {
@@ -45,7 +48,7 @@ export function useEditProfile({
   onClose: () => void;
 }) {
   const form = useForm<EditProfileFields>({
-    resolver: zodResolver(editProfileSchema as any),
+    resolver: zodResolver((profile.isCoach ? coachPlayerSchema : editProfileSchema) as any),
     defaultValues: profileToFormValues(profile),
   });
 

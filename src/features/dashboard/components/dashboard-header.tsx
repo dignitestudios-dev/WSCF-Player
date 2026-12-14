@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import CoachBadge from "@/components/shared/coach-badge";
 import ProfileMenu from "@/features/dashboard/components/profile-menu";
 import NotificationsMenu from "@/features/notifications/components/notifications-menu";
 import { useActivePlayer } from "@/features/players/use-active-player";
@@ -12,6 +13,7 @@ export default function DashboardHeader() {
   const { account, isLoading } = useActivePlayer();
 
   const currentAccount = account ?? user;
+  const isCoach = currentAccount?.role === "coach";
 
   const primaryParent =
     currentAccount?.parents?.father?.isPrimary ? currentAccount.parents.father :
@@ -51,13 +53,18 @@ export default function DashboardHeader() {
             <span className="text-xs leading-4 text-[#787878]">
               Signed in as
             </span>
-            <span className="truncate text-base font-semibold leading-[22px] text-[#083F92]">
-              {parentName}
+            <span className="flex min-w-0 items-center gap-2">
+              <span className="truncate text-base font-semibold leading-[22px] text-[#083F92]">
+                {parentName}
+              </span>
+              {isCoach && <CoachBadge />}
             </span>
           </div>
         ) : null}
 
         <div className="flex shrink-0 items-center gap-2.5">
+          {/* A phone has no room for the name, so the pill stands alone. */}
+          {isCoach && <CoachBadge className="sm:hidden" />}
           <NotificationsMenu />
           <ProfileMenu />
         </div>

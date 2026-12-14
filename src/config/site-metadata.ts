@@ -56,6 +56,11 @@ export const pageMetadata = {
     description:
       "Create your WSCF membership to register for tournaments, track ratings, and join Wisconsin scholastic chess programs.",
   },
+  registerCoach: {
+    title: "Become a WSCF Coach",
+    description:
+      "Create a WSCF coach or chess club leader account to manage your players and register them for tournaments.",
+  },
   forgotPassword: {
     title: "Forgot Password",
     description:

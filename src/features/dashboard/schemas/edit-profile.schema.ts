@@ -19,7 +19,8 @@ const phoneRegex = /^(\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4})?$/;
 const guardianNameRegex = /^[a-zA-Z'.-]+(?: +[a-zA-Z'.-]+)*$/;
 const guardianNameMessage = "Name can only contain letters, hyphens, periods, and apostrophes";
 
-export const editProfileSchema = z.object({
+/** The fields alone, as a coach edits a player: there are no parents to require. */
+export const coachPlayerSchema = z.object({
   firstName: z
     .string()
     .trim()
@@ -95,7 +96,9 @@ export const editProfileSchema = z.object({
   motherPhone: z.string().trim().regex(phoneRegex, "Please enter a valid 10-digit phone number").max(14, "Phone number is too long").optional().or(z.literal("")),
   fatherEmail: z.string().trim().toLowerCase().email("Invalid email address").max(254, "Email cannot exceed 254 characters").optional().or(z.literal("")),
   motherEmail: z.string().trim().toLowerCase().email("Invalid email address").max(254, "Email cannot exceed 254 characters").optional().or(z.literal("")),
-})
+});
+
+export const editProfileSchema = coachPlayerSchema
 .refine((data) => {
   const hasFather = Boolean(data.fatherName && data.fatherPhone);
   const hasMother = Boolean(data.motherName && data.motherPhone);

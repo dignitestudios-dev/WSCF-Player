@@ -49,10 +49,11 @@ export function useNotificationsFeedQuery(enabled: boolean) {
  * opening the feed). A player sees new notifications on their next page load,
  * which is all this needs to do.
  */
-export function useUnreadCountQuery() {
+export function useUnreadCountQuery(enabled = true) {
   return useQuery({
     queryKey: notificationKeys.unread,
     queryFn: getUnreadCount,
+    enabled,
   });
 }
 

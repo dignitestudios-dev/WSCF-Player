@@ -3,7 +3,8 @@
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { MEMBERSHIP_PAYMENT_ROUTE } from "@/config/routes";
+import { ADD_PLAYER_ROUTE, MEMBERSHIP_PAYMENT_ROUTE } from "@/config/routes";
+import { useActivePlayer } from "@/features/players/use-active-player";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
@@ -23,20 +24,26 @@ export default function MembershipRequiredDialog({
 }: MembershipRequiredDialogProps) {
   const router = useRouter();
   const [isPending, setIsPending] = useState(false);
+  // A coach with nobody yet has no membership to buy: they need a player first.
+  const { hasPlayers } = useActivePlayer();
 
   // The payment page shows the combined bill and takes a coupon code.
   function handleConfirm() {
     setIsPending(true);
-    router.push(MEMBERSHIP_PAYMENT_ROUTE);
+    router.push(hasPlayers ? MEMBERSHIP_PAYMENT_ROUTE : ADD_PLAYER_ROUTE);
   }
 
   return (
     <ResponsiveDialog open={open} onOpenChange={onOpenChange}>
       <ResponsiveDialogContent className="sm:max-w-[425px]" mobileClassName="pt-1">
         <ResponsiveDialogHeader>
-          <ResponsiveDialogTitle className="text-xl font-bold text-[#083F92]">Membership Required</ResponsiveDialogTitle>
+          <ResponsiveDialogTitle className="text-xl font-bold text-[#083F92]">
+            {hasPlayers ? "Membership Required" : "Add a Player First"}
+          </ResponsiveDialogTitle>
           <ResponsiveDialogDescription className="text-base text-[#181818] opacity-70 mt-2">
-            Please buy or renew your membership to register for tournaments.
+            {hasPlayers
+              ? "Please buy or renew your membership to register for tournaments."
+              : "Add a player to your account to register for tournaments."}
           </ResponsiveDialogDescription>
         </ResponsiveDialogHeader>
         <div className="flex gap-3 mt-4">
@@ -60,7 +67,7 @@ export default function MembershipRequiredDialog({
                 Loading
               </span>
             ) : (
-              "Buy / Renew"
+              hasPlayers ? "Buy / Renew" : "Add Player"
             )}
           </button>
         </div>

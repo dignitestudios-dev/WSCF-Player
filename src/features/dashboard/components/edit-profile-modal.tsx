@@ -320,6 +320,8 @@ export default function EditProfileModal({ profile, isUpdating, onClose, onSave 
                   </FormRow>
                 </FormSection>
 
+                {!profile.isCoach && (
+                  <>
                 <FormSection title="Address">
                   <FormRow>
                     <FormField
@@ -435,6 +437,8 @@ export default function EditProfileModal({ profile, isUpdating, onClose, onSave 
                     />
                   </FormRow>
                 </FormSection>
+                  </>
+                )}
               </div>
 
               <button

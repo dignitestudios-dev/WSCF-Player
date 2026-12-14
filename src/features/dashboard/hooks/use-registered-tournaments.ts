@@ -2,8 +2,10 @@
 
 import { DEFAULT_REDIRECT } from "@/config/routes";
 import { useInfiniteMyTournamentsQuery } from "@/features/tournaments/api/tournaments.queries";
+import { useActivePlayer } from "@/features/players/use-active-player";
 
 export function useRegisteredTournaments() {
+  const { hasPlayers, isLoading } = useActivePlayer();
   const {
     data,
     isPending,
@@ -11,7 +13,7 @@ export function useRegisteredTournaments() {
     isFetchingNextPage,
     isFetchNextPageError,
     fetchNextPage,
-  } = useInfiniteMyTournamentsQuery();
+  } = useInfiniteMyTournamentsQuery(hasPlayers);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const registrations: any[] = data?.pages.flatMap((page) => page.data?.registrations ?? []) ?? [];
@@ -36,7 +38,8 @@ export function useRegisteredTournaments() {
 
   return {
     tournaments,
-    isPending,
+    // With no player there is nothing to wait for.
+    isPending: isLoading || (hasPlayers && isPending),
     totalItems,
     hasNextPage,
     isFetchingNextPage,

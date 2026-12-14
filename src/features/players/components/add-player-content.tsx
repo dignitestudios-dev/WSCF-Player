@@ -10,6 +10,7 @@ import {
   useChildrenQuery,
   useCreateChildMutation,
 } from "@/features/players/api/children.queries";
+import { useActivePlayer } from "@/features/players/use-active-player";
 import { MEMBERSHIP_PAYMENT_ROUTE } from "@/config/routes";
 import { showApiErrorToast } from "@/lib/api-toast";
 import { MAX_PLAYERS_PER_ACCOUNT } from "@/config/limits";
@@ -78,6 +79,7 @@ export default function AddPlayerContent() {
     setChildren((current) => current.filter((_, i) => i !== index));
   };
 
+  const { isCoach } = useActivePlayer();
   const total = children.length * MEMBERSHIP_UNIT_PRICE;
 
   const isAtLimit = children.length >= remainingSlots;
@@ -125,8 +127,9 @@ export default function AddPlayerContent() {
           Add Players
         </h1>
         <p className="text-sm font-medium leading-5 text-[#565656]">
-          Add each child you want on your account. Each player needs their own
-          membership.
+          {isCoach
+            ? "Add the players you coach. Each player needs their own membership."
+            : "Add each child you want on your account. Each player needs their own membership."}
         </p>
       </div>
 

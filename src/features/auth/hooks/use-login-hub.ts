@@ -3,6 +3,7 @@
 import { useState } from "react";
 import {
   BECOME_MEMBER_ROUTE,
+  COACH_REGISTER_ROUTE,
   PLAYERS_RATING_ROUTE,
   TOURNAMENT_PARTICIPANTS_ROUTE,
 } from "@/config/routes";
@@ -42,13 +43,19 @@ export function useLoginHub() {
     },
     {
       id: "already-member",
-      label: "Already WSCF Parent?",
+      label: "Already a WSCF Member?",
       icon: "user",
       href: "/auth/member-login",
     },
   ];
 
   const mainActions: LoginHubAction[] = [
+    {
+      id: "become-coach",
+      label: "Become a WSCF Coach / Chess Club Leader",
+      icon: "team",
+      href: COACH_REGISTER_ROUTE,
+    },
     {
       id: "tournament",
       label: "Registration For A Tournament",

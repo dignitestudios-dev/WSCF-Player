@@ -44,6 +44,7 @@ function mapAccount(
     address: payload.address as User["address"],
     parents: payload.parents as User["parents"],
     role: payload.role as string | undefined,
+    coach: payload.coach as User["coach"],
     status: payload.status as string | undefined,
     isEmailVerified: Boolean(payload.isEmailVerified),
     children: (payload.children as PlayerChild[]) ?? [],
@@ -107,6 +108,21 @@ export async function registerMember(
     payload
   );
 
+  return toSignupResult(data);
+}
+
+export async function registerCoach(
+  payload: CoachSignupPayload
+): Promise<RegisterMemberResponse> {
+  const { data } = await axiosInstance.post<SignInApiResponse>(
+    "/auth/coach/signup",
+    payload
+  );
+
+  return toSignupResult(data);
+}
+
+function toSignupResult(data: SignInApiResponse): RegisterMemberResponse {
   if (data.success === false) {
     throw new Error(data.message ?? "Registration failed");
   }
@@ -267,6 +283,10 @@ export interface GuardianPayload {
 
 export interface UpdateUserProfilePayload {
   name?: string;
+  /** A coach's own details. */
+  phone?: string;
+  clubName?: string;
+  address?: { streetAddress?: string; city?: string; zipCode?: number };
   division?: string;
   grade?: string;
   /** Part of the account's address. The API also takes `address` and `zipCode`. */

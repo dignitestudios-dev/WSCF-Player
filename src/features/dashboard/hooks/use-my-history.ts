@@ -23,7 +23,7 @@ export function useMyHistory() {
   // A history belongs to a player, not to the account. Passing the parent's id
   // here returned nothing at all, since no participation is recorded against
   // an account.
-  const { activePlayer } = useActivePlayer();
+  const { activePlayer, isLoading: isAccountLoading } = useActivePlayer();
 
   const {
     data,
@@ -70,6 +70,7 @@ export function useMyHistory() {
     isFetchNextPageError,
     fetchNextPage,
     backHref: DEFAULT_REDIRECT,
-    isPending
+    // With no player there is no history to wait for.
+    isPending: isAccountLoading || (Boolean(activePlayer?._id) && isPending),
   };
 }

@@ -43,6 +43,16 @@ interface RegisterMemberPayload {
   children: RegisterMemberChild[];
 }
 
+interface CoachSignupPayload {
+  name: string;
+  email: string;
+  phone: string;
+  password: string;
+  address: { streetAddress: string; city: string; zipCode: number };
+  clubName?: string;
+  safePlayAccepted: true;
+}
+
 interface RegisterMemberResponse {
   message?: string;
   apiMessage?: string;
@@ -103,7 +113,10 @@ interface User {
     father?: RegisterMemberParent;
     mother?: RegisterMemberParent;
   };
+  /** "player" is a parent account; "coach" is a coach or club leader. */
   role?: string;
+  /** Only on a coach's account. */
+  coach?: { clubName?: string | null; safePlayAcceptedAt?: string | null };
   status?: string;
   isEmailVerified?: boolean;
 

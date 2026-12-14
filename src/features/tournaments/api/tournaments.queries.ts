@@ -69,9 +69,10 @@ export function useTournamentRegistrationMutation(tournamentId: string) {
   });
 }
 
-export function useInfiniteMyTournamentsQuery() {
+export function useInfiniteMyTournamentsQuery(enabled = true) {
   return useInfiniteList({
     queryKey: ["myTournaments", "infinite"],
+    enabled,
     fetchPage: (page) => getMyTournaments({ page, limit: LIST_BATCH_SIZE }),
   });
 }

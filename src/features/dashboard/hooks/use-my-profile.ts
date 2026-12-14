@@ -30,7 +30,10 @@ export function useMyProfile() {
   const isFatherPrimary = Boolean(father?.isPrimary) || (!isMotherPrimary && Boolean(father));
   const parent = isMotherPrimary ? mother : (father || mother);
 
+  const isCoach = user?.role === "coach";
+
   const profile: MyProfile = {
+    isCoach,
     name: playerProfile?.name || "N/A",
     // The stored halves, not the joined string. `name` is only for display.
     firstName: playerProfile?.firstName || "",
@@ -144,6 +147,17 @@ export function useMyProfile() {
       // to whichever guardian happened to be primary -- so editing the father
       // could rewrite the mother, and edits to the second row were dropped
       // entirely. `isPrimary` is not sent: the server keeps its own.
+      // A coach's player has no parents, and the address is the coach's own,
+      // so only a new photo is left for the account.
+      if (isCoach) {
+        const response = profileImageUrl
+          ? await updateProfile({ profileImage: profileImageUrl })
+          : undefined;
+        showApiSuccessToast(response, "Player updated successfully");
+        setIsEditOpen(false);
+        return;
+      }
+
       const response = await updateProfile({
         city: values.city ?? "",
         parents: {
@@ -172,6 +186,8 @@ export function useMyProfile() {
   return {
     profile,
     isPending,
+    isCoach,
+    hasPlayer: Boolean(playerProfile?._id),
     isUpdating,
     isEditOpen,
     openEditProfile,

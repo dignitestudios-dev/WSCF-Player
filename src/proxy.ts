@@ -22,6 +22,7 @@ export function proxy(request: NextRequest) {
       "/auth/forgot-password",
       "/auth/players-rating-lookup",
       "/auth/register",
+      "/auth/register-coach",
       "/auth/tournament-participants",
     ].includes(pathname) || pathname.startsWith("/auth/player-profile/");
 

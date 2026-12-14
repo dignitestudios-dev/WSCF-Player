@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import {
   forgotPassword,
   loginUser,
+  registerCoach,
   registerMember,
   registerUser,
   resendVerificationLink,
@@ -17,6 +18,12 @@ import type { BecomeMemberFormData } from "@/features/auth/schemas/become-member
 export function useBecomeMemberMutation() {
   return useMutation({
     mutationFn: (payload: BecomeMemberFormData) => registerMember(payload),
+  });
+}
+
+export function useCoachSignupMutation() {
+  return useMutation({
+    mutationFn: (payload: CoachSignupPayload) => registerCoach(payload),
   });
 }
 

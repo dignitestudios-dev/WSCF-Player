@@ -20,6 +20,8 @@ import { useAuthUserQuery } from "@/features/auth/api/auth.queries";
 import { Skeleton } from "@/components/ui/skeleton";
 import RenewMembershipConfirmModal from "@/features/dashboard/components/renew-membership-confirm-modal";
 import MembershipRequiredDialog from "@/features/tournaments/components/membership-required-dialog";
+import CoachGettingStarted from "@/features/dashboard/components/coach-getting-started";
+import { useActivePlayer } from "@/features/players/use-active-player";
 
 function SearchIcon() {
   return (
@@ -53,6 +55,8 @@ export default function DashboardOverview() {
   }));
 
   const { data: authData } = useAuthUserQuery();
+  const { isCoach, hasPlayers, isLoading: isAccountLoading } = useActivePlayer();
+  const isNewCoach = !isAccountLoading && isCoach && !hasPlayers;
 
   function handleRegisterClick(tournament: DashboardTournament) {
     if (authData?.data?.membership?.status !== "active") {
@@ -86,6 +90,9 @@ export default function DashboardOverview() {
         </Link>
       </div>
 
+      {isNewCoach ? (
+        <CoachGettingStarted />
+      ) : (
       <div className="mb-8 grid grid-cols-1 gap-[26px] xl:grid-cols-3">
         <div className="relative overflow-hidden rounded-[12px] bg-[#083F92] p-4">
           <div className="relative z-10 flex flex-col gap-4">
@@ -193,6 +200,8 @@ export default function DashboardOverview() {
           </div>
         </div>
       </div>
+
+      )}
 
       <div className="rounded-[24px] border border-[#083F92] bg-white p-4 lg:p-6">
         <h2 className="mb-6 text-[22px] font-semibold leading-[30px] text-[#083F92]">
