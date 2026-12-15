@@ -1,6 +1,7 @@
 import axios from "axios";
 import { AUTH_TOKEN_KEY, AUTH_USER_KEY } from "@/utils/constants";
 import { AUTH_REDIRECT } from "@/config/routes";
+import { announceSuspension } from "@/lib/suspension";
 import {
   ACTIVE_PROFILE_KEY,
   clearActiveProfileId,
@@ -50,6 +51,27 @@ axiosInstance.interceptors.response.use(
     }
 
     const data = error.response?.data;
+
+    // A suspended account is signed out and told why. The dialog reads this; the
+    // caller gets a coded error so it does not also show a toast.
+    if (error.response?.status === 403 && data?.code === "ACCOUNT_SUSPENDED") {
+      if (typeof window !== "undefined") {
+        localStorage.removeItem(AUTH_TOKEN_KEY);
+        localStorage.removeItem(AUTH_USER_KEY);
+        clearActiveProfileId();
+        document.cookie = `${AUTH_TOKEN_KEY}=; path=/; max-age=0`;
+        announceSuspension({
+          reason: data.suspension?.reason ?? null,
+          supportEmail: data.suspension?.supportEmail ?? "",
+        });
+        if (!window.location.pathname.startsWith("/auth")) {
+          window.location.href = AUTH_REDIRECT;
+        }
+      }
+      return Promise.reject(
+        Object.assign(new Error(data.message), { code: "ACCOUNT_SUSPENDED" }),
+      );
+    }
     const message =
       (typeof data?.message === "string" && data.message) ||
       (Array.isArray(data?.message) && data.message.join(", ")) ||

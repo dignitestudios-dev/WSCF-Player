@@ -3,6 +3,7 @@ import QueryProvider from "@/providers/query-provider";
 import AuthRehydrator from "@/providers/auth-rehydrator";
 import SocketProvider from "@/providers/socket-provider";
 import ToastProvider from "@/providers/toast-provider";
+import SuspendedAccountDialog from "@/components/shared/suspended-account-dialog";
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   return (
@@ -11,6 +12,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
         <ToastProvider>
           <AuthRehydrator>
             <SocketProvider>{children}</SocketProvider>
+            <SuspendedAccountDialog />
           </AuthRehydrator>
         </ToastProvider>
       </QueryProvider>
