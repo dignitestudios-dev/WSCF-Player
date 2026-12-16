@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { UserPlus } from "lucide-react";
 import PlayerCard from "@/features/players/components/player-card";
 import { useActivePlayer } from "@/features/players/use-active-player";
+import PlayerSearch, { filterPlayers } from "@/features/players/components/player-search";
 import { DEFAULT_REDIRECT } from "@/config/routes";
 import { ADD_PLAYER_ROUTE } from "@/features/players/routes";
 import { MAX_PLAYERS_PER_ACCOUNT } from "@/config/limits";
@@ -25,10 +26,12 @@ export default function SelectPlayerContent() {
     hasMultiplePlayers,
     isLoading,
     switchTo,
+    isCoach,
   } = useActivePlayer();
+  const [search, setSearch] = useState("");
 
   // Past the ceiling the tile is not offered, rather than leading to a refusal.
-  const isAtPlayerLimit = children.length >= MAX_PLAYERS_PER_ACCOUNT;
+  const isAtPlayerLimit = !isCoach && children.length >= MAX_PLAYERS_PER_ACCOUNT;
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -92,8 +95,10 @@ export default function SelectPlayerContent() {
         </p>
       </div>
 
+      <PlayerSearch count={children.length} value={search} onChange={setSearch} />
+
       <div className="flex w-full flex-col gap-3">
-        {children.map((player) => (
+        {filterPlayers(children, search).map((player) => (
           <PlayerCard
             key={player._id}
             player={player}

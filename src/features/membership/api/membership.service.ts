@@ -68,7 +68,9 @@ export interface MembershipQuote {
   validUntilLabel?: string;
   playerCount: number;
   totalAmount: number;
-  players: { _id: string; name: string }[];
+  /** True for a coach, who picks whom to pay for. */
+  canChoose?: boolean;
+  players: { _id: string; name: string; removable?: boolean }[];
 }
 
 /**
@@ -87,9 +89,11 @@ export async function getMembershipQuote(): Promise<MembershipQuote> {
  */
 export async function validateMembershipCoupon(
   code: string,
+  playerProfileIds?: string[],
 ): Promise<AppliedCoupon> {
   const { data } = await axiosInstance.post("/membership/coupon/validate", {
     code,
+    ...(playerProfileIds ? { playerProfileIds } : {}),
   });
   const result = data.data;
 

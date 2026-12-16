@@ -1,7 +1,6 @@
 "use client";
 
 import LoginActionButton from "@/features/auth/components/login-action-button";
-import CreateTeamModal from "@/features/auth/components/create-team-modal";
 import LoginShell from "@/features/auth/components/login-shell";
 import {
   ChessIcon,
@@ -21,13 +20,7 @@ const iconMap = {
 };
 
 export default function LoginHub() {
-  const {
-    topActions,
-    mainActions,
-    isCreateTeamModalOpen,
-    openCreateTeamModal,
-    closeCreateTeamModal,
-  } = useLoginHub();
+  const { topActions, mainActions } = useLoginHub();
 
   function renderIcon(icon: keyof typeof iconMap) {
     const Icon = iconMap[icon];
@@ -54,16 +47,9 @@ export default function LoginHub() {
             label={action.label}
             icon={renderIcon(action.icon)}
             href={action.href}
-            onClick={
-              action.action === "open-create-team-modal"
-                ? openCreateTeamModal
-                : undefined
-            }
           />
         ))}
       </div>
-
-      <CreateTeamModal open={isCreateTeamModalOpen} onClose={closeCreateTeamModal} />
     </LoginShell>
   );
 }

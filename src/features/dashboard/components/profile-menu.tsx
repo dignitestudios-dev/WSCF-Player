@@ -9,6 +9,8 @@ import { useActivePlayer } from "@/features/players/use-active-player";
 import { useAuth } from "@/hooks/use-auth";
 import {
   ADD_PLAYER_ROUTE,
+  MEMBERSHIP_PAYMENT_ROUTE,
+  MY_TEAM_ROUTE,
   MY_HISTORY_ROUTE,
   MY_PROFILE_ROUTE,
   SETTINGS_ROUTE,
@@ -31,6 +33,8 @@ import {
   LogOut,
   Users,
   UserPlus,
+  CreditCard,
+  Flag,
 } from "lucide-react";
 
 
@@ -118,7 +122,8 @@ function SheetRow({
 
 export default function ProfileMenu() {
   const { logout } = useAuth();
-  const { account, activePlayer, hasMultiplePlayers } = useActivePlayer();
+  const { account, children, activePlayer, hasMultiplePlayers } = useActivePlayer();
+  const hasUnpaid = children.some((child) => !child.hasActiveMembership);
   const [open, setOpen] = useState(false);
   const [isLogoutOpen, setIsLogoutOpen] = useState(false);
   const [isSwitchOpen, setIsSwitchOpen] = useState(false);
@@ -235,6 +240,23 @@ export default function ProfileMenu() {
                 onNavigate={closeMenu}
               />
             )}
+            {/* A coach pays for chosen players whenever they like. */}
+            {account?.role === "coach" ? (
+              <ProfileMenuItem
+                href={MY_TEAM_ROUTE}
+                label="My Team"
+                icon={<Flag className="h-[18px] w-[18px] text-[#083F92]" />}
+                onNavigate={closeMenu}
+              />
+            ) : null}
+            {account?.role === "coach" && hasUnpaid ? (
+              <ProfileMenuItem
+                href={MEMBERSHIP_PAYMENT_ROUTE}
+                label="Pay Memberships"
+                icon={<CreditCard className="h-[18px] w-[18px] text-[#083F92]" />}
+                onNavigate={closeMenu}
+              />
+            ) : null}
             <ProfileMenuItem
               href={SETTINGS_ROUTE}
               label="Settings"
@@ -266,6 +288,7 @@ export default function ProfileMenu() {
               <DrawerDescription className="truncate text-xs font-medium text-[#636363]">
                 {email}
               </DrawerDescription>
+              {account?.role === "coach" && <CoachBadge className="mt-1" />}
             </div>
           </DrawerHeader>
 
@@ -296,6 +319,22 @@ export default function ProfileMenu() {
                 onClick={closeMenu}
               />
             )}
+            {account?.role === "coach" ? (
+              <SheetRow
+                href={MY_TEAM_ROUTE}
+                label="My Team"
+                icon={<Flag className="h-5 w-5 text-[#083F92]" />}
+                onClick={closeMenu}
+              />
+            ) : null}
+            {account?.role === "coach" && hasUnpaid ? (
+              <SheetRow
+                href={MEMBERSHIP_PAYMENT_ROUTE}
+                label="Pay Memberships"
+                icon={<CreditCard className="h-5 w-5 text-[#083F92]" />}
+                onClick={closeMenu}
+              />
+            ) : null}
             <SheetRow
               href={MY_HISTORY_ROUTE}
               label="My History"

@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -23,7 +22,6 @@ export function useMemberLogin() {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const { mutate: signIn, isPending } = useMemberLoginMutation();
-  const [showPassword, setShowPassword] = useState(false);
 
   const form = useForm<MemberLoginCredentials>({
     resolver: zodResolver(memberLoginSchema),
@@ -49,15 +47,9 @@ export function useMemberLogin() {
     });
   }
 
-  function togglePassword() {
-    setShowPassword((prev) => !prev);
-  }
-
   return {
     form,
     onSubmit,
     isPending,
-    showPassword,
-    togglePassword,
   };
 }

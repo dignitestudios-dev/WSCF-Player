@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -27,8 +27,6 @@ export function useBecomeMember() {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const { mutate: registerMember, isPending } = useBecomeMemberMutation();
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const form = useForm<BecomeMemberFormData>({
     resolver: zodResolver(becomeMemberSchema),
@@ -54,14 +52,6 @@ export function useBecomeMember() {
     // Purge any stale draft keys that may exist in the user's browser
     clearBecomeMemberDraft();
   }, []);
-
-  function togglePassword() {
-    setShowPassword((value) => !value);
-  }
-
-  function toggleConfirmPassword() {
-    setShowConfirmPassword((value) => !value);
-  }
 
   function onSubmit(data: BecomeMemberFormData) {
     clearBecomeMemberDraft();
@@ -95,9 +85,5 @@ export function useBecomeMember() {
     form,
     onSubmit,
     isPending,
-    showPassword,
-    showConfirmPassword,
-    togglePassword,
-    toggleConfirmPassword,
   };
 }

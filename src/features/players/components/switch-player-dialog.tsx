@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { UserPlus } from "lucide-react";
 import PlayerCard from "@/features/players/components/player-card";
 import { useActivePlayer } from "@/features/players/use-active-player";
+import PlayerSearch, { filterPlayers } from "@/features/players/components/player-search";
 import { ADD_PLAYER_ROUTE } from "@/features/players/routes";
 import {
   ResponsiveDialog,
@@ -28,10 +29,11 @@ export default function SwitchPlayerDialog({
   onClose: () => void;
 }) {
   const router = useRouter();
-  const { children, activePlayer, switchTo } = useActivePlayer();
+  const { children, activePlayer, switchTo, isCoach } = useActivePlayer();
+  const [search, setSearch] = useState("");
 
   // Same ceiling as everywhere else; adding is simply not offered past it.
-  const isAtPlayerLimit = children.length >= MAX_PLAYERS_PER_ACCOUNT;
+  const isAtPlayerLimit = !isCoach && children.length >= MAX_PLAYERS_PER_ACCOUNT;
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -80,7 +82,7 @@ export default function SwitchPlayerDialog({
             actually shrink — without it the list refuses to scroll and pushes
             the buttons off the bottom instead. */}
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-6 py-5">
-          {children.map((player) => (
+          {filterPlayers(children, search).map((player) => (
             <PlayerCard
               key={player._id}
               player={player}

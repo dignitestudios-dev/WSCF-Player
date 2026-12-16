@@ -22,6 +22,7 @@ export const AUTH_REDIRECT = "/auth/login";
 export const MEMBER_LOGIN_ROUTE = "/auth/member-login";
 export const BECOME_MEMBER_ROUTE = "/auth/register";
 export const COACH_REGISTER_ROUTE = "/auth/register-coach";
+export const MY_TEAM_ROUTE = "/dashboard/team";
 export const FORGOT_PASSWORD_ROUTE = "/auth/forgot-password";
 export const PLAYERS_RATING_ROUTE = "/auth/players-rating-lookup";
 export const DASHBOARD_PLAYERS_RATING_ROUTE = "/dashboard/players-rating-lookup";

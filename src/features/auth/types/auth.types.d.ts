@@ -50,6 +50,15 @@ interface CoachSignupPayload {
   password: string;
   address: { streetAddress: string; city: string; zipCode: number };
   clubName?: string;
+  team: TeamProposal;
+  players: {
+    firstName: string;
+    lastName: string;
+    gender: "male" | "female";
+    grade: string;
+    dob: string;
+  }[];
+  pickedPlayerIds: string[];
   safePlayAccepted: true;
 }
 

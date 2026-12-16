@@ -2,10 +2,10 @@
 
 import Image from "next/image";
 import {
-  EyeIcon,
 } from "@/features/auth/components/set-new-password-icons";
 import { useSetNewPassword } from "@/features/auth/hooks/use-set-new-password";
 import { ResponsiveDialog, ResponsiveDialogContent } from "@/components/ui/responsive-dialog";
+import PasswordInput from "@/components/ui/password-input";
 
 export default function SetNewPasswordForm() {
   const {
@@ -14,10 +14,6 @@ export default function SetNewPasswordForm() {
     isPending,
     hasToken,
     error,
-    showPassword,
-    showConfirmPassword,
-    togglePassword,
-    toggleConfirmPassword,
     isSuccessModalOpen,
     closeSuccessModal,
     handleSuccessContinue,
@@ -72,23 +68,12 @@ export default function SetNewPasswordForm() {
               >
                 Password
               </label>
-              <div className="relative">
-                <input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  maxLength={50}
-                  className="h-11 w-full rounded-[24px] border border-[#3D3775] bg-white px-4 pr-12 text-sm text-[#181818] outline-none focus:ring-2 focus:ring-[#083F92]/15"
-                  {...register("password")}
-                />
-                <button
-                  type="button"
-                  onClick={togglePassword}
-                  className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                >
-                  <EyeIcon hidden={!showPassword} />
-                </button>
-              </div>
+              <PasswordInput
+                id="password"
+                maxLength={50}
+                className="h-11 w-full rounded-[24px] border border-[#3D3775] bg-white px-4 text-sm text-[#181818] outline-none focus:ring-2 focus:ring-[#083F92]/15"
+                {...register("password")}
+              />
               {errors.password && (
                 <p className="mt-0.5 text-xs text-red-600">{errors.password.message}</p>
               )}
@@ -101,23 +86,12 @@ export default function SetNewPasswordForm() {
               >
                 Confirm Password
               </label>
-              <div className="relative">
-                <input
-                  id="confirmPassword"
-                  type={showConfirmPassword ? "text" : "password"}
-                  maxLength={50}
-                  className="h-11 w-full rounded-[24px] border border-[#3D3775] bg-white px-4 pr-12 text-sm text-[#181818] outline-none focus:ring-2 focus:ring-[#083F92]/15"
-                  {...register("confirmPassword")}
-                />
-                <button
-                  type="button"
-                  onClick={toggleConfirmPassword}
-                  className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center"
-                  aria-label={showConfirmPassword ? "Hide password" : "Show password"}
-                >
-                  <EyeIcon hidden={!showConfirmPassword} />
-                </button>
-              </div>
+              <PasswordInput
+                id="confirmPassword"
+                maxLength={50}
+                className="h-11 w-full rounded-[24px] border border-[#3D3775] bg-white px-4 text-sm text-[#181818] outline-none focus:ring-2 focus:ring-[#083F92]/15"
+                {...register("confirmPassword")}
+              />
               {errors.confirmPassword && (
                 <p className="mt-0.5 text-xs text-red-600">{errors.confirmPassword.message}</p>
               )}

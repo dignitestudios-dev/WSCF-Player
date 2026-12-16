@@ -42,6 +42,7 @@ export function mapBecomeMemberToRegisterPayload(
       gender: child.gender,
       grade: child.grade,
       dob: child.birthDate,
+      ...(child.teamId ? { teamId: child.teamId } : {}),
     })),
   };
 }

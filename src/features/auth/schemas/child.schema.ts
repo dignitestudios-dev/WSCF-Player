@@ -46,6 +46,7 @@ export const childSchema = z.object({
     .string()
     .min(1, "Grade is required")
     .regex(/^(K|[1-9]|1[0-2])$/, "Invalid grade"),
+  teamId: z.string().optional(),
 });
 
 export type ChildFormData = z.infer<typeof childSchema>;

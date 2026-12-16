@@ -3,37 +3,10 @@
 import Link from "next/link";
 import { BECOME_MEMBER_ROUTE, FORGOT_PASSWORD_ROUTE } from "@/config/routes";
 import { useMemberLogin } from "@/features/auth/hooks/use-member-login";
-
-function EyeIcon({ hidden }: { hidden: boolean }) {
-  if (hidden) {
-    return (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path
-          d="M2 12C2 12 5.5 5 12 5C18.5 5 22 12 22 12C22 12 18.5 19 12 19C5.5 19 2 12 2 12Z"
-          stroke="#9CA3AF"
-          strokeWidth="1.5"
-        />
-        <circle cx="12" cy="12" r="3" stroke="#9CA3AF" strokeWidth="1.5" />
-        <path d="M3 3L21 21" stroke="#9CA3AF" strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
-    );
-  }
-
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M2 12C2 12 5.5 5 12 5C18.5 5 22 12 22 12C22 12 18.5 19 12 19C5.5 19 2 12 2 12Z"
-        stroke="#9CA3AF"
-        strokeWidth="1.5"
-      />
-      <circle cx="12" cy="12" r="3" stroke="#9CA3AF" strokeWidth="1.5" />
-    </svg>
-  );
-}
+import PasswordInput from "@/components/ui/password-input";
 
 export default function MemberLoginForm() {
-  const { form, onSubmit, isPending, showPassword, togglePassword } =
-    useMemberLogin();
+  const { form, onSubmit, isPending } = useMemberLogin();
   const {
     register,
     handleSubmit,
@@ -74,24 +47,13 @@ export default function MemberLoginForm() {
             <label htmlFor="password" className="text-sm font-medium text-zinc-700">
               Password
             </label>
-            <div className="relative">
-              <input
-                id="password"
-                type={showPassword ? "text" : "password"}
-                maxLength={50}
-                placeholder="••••••••"
-                className="h-14 w-full rounded-full border border-zinc-200 bg-white px-5 pr-12 text-sm text-zinc-800 outline-none placeholder:text-zinc-400 focus:border-[#083F92] focus:ring-2 focus:ring-[#083F92]/15"
-                {...register("password")}
-              />
-              <button
-                type="button"
-                onClick={togglePassword}
-                className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center"
-                aria-label={showPassword ? "Hide password" : "Show password"}
-              >
-                <EyeIcon hidden={!showPassword} />
-              </button>
-            </div>
+            <PasswordInput
+              id="password"
+              maxLength={50}
+              placeholder="••••••••"
+              className="h-14 w-full rounded-full border border-zinc-200 bg-white px-5 text-sm text-zinc-800 outline-none placeholder:text-zinc-400 focus:border-[#083F92] focus:ring-2 focus:ring-[#083F92]/15"
+              {...register("password")}
+            />
             {errors.password && (
               <p className="mt-0.5 text-xs text-red-600">{errors.password.message}</p>
             )}

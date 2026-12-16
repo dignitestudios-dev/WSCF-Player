@@ -1,5 +1,7 @@
 import { z } from "zod";
+import { childSchema } from "@/features/auth/schemas/child.schema";
 import { passwordFieldSchema } from "@/features/auth/schemas/password.schema";
+import { teamDraftSchema } from "@/features/team/schemas/team-draft.schema";
 
 const nameRegex = /^[a-zA-Z'.-]+(?: +[a-zA-Z'.-]+)*$/;
 
@@ -44,6 +46,10 @@ export const coachSignupSchema = z
       .max(254, "Email cannot exceed 254 characters")
       .email("Invalid email address"),
     password: passwordFieldSchema,
+    team: teamDraftSchema,
+    // Both optional.
+    players: z.array(childSchema),
+    picked: z.array(z.object({ _id: z.string(), name: z.string() })),
     confirmPassword: z.string().min(1, "Please confirm your password"),
     safePlayAccepted: z.boolean().refine((value) => value === true, {
       message: "Please confirm that you have read the Safe Play Policy",

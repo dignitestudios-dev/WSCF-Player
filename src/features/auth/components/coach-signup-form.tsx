@@ -1,6 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { Controller } from "react-hook-form";
+import CoachPlayersFields from "@/features/auth/components/coach-players-fields";
+import TeamFields from "@/features/team/components/team-fields";
 import { Loader2 } from "lucide-react";
 import { MEMBER_LOGIN_ROUTE } from "@/config/routes";
 import { SAFE_PLAY_POLICY_URL } from "@/config/links";
@@ -9,14 +12,13 @@ import { CoachField } from "@/features/auth/components/coach-fields";
 import { formatPhone } from "@/features/auth/schemas/coach-signup.schema";
 
 export default function CoachSignupForm() {
-  const { form, onSubmit, isPending, showPassword, togglePassword } = useCoachSignup();
+  const { form, onSubmit, isPending } = useCoachSignup();
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors },
   } = form;
-
-  const passwordType = showPassword ? "text" : "password";
 
   return (
     <div className="flex w-full flex-col items-center">
@@ -25,7 +27,7 @@ export default function CoachSignupForm() {
           Become a WSCF Coach / Chess Club Leader
         </h1>
         <p className="text-base font-medium leading-[22px] text-[#565656]">
-          Create your coach account. You can add players after signing up.
+          Create your coach account, choose your team and add your players.
         </p>
       </div>
 
@@ -64,16 +66,41 @@ export default function CoachSignupForm() {
 
           <CoachField label="Your Club / Team" maxLength={80} error={errors.clubName?.message} {...register("clubName")} />
 
+          <h2 className="text-lg font-semibold leading-6 text-[#181818]">Your Team</h2>
+
+          <Controller
+            control={control}
+            name="team"
+            render={({ field }) => (
+              <TeamFields value={field.value} onChange={field.onChange} errors={errors.team} />
+            )}
+          />
+
+          <Controller
+            control={control}
+            name="players"
+            render={({ field: players }) => (
+              <Controller
+                control={control}
+                name="picked"
+                render={({ field: picked }) => (
+                  <CoachPlayersFields
+                    players={players.value}
+                    onPlayersChange={players.onChange}
+                    picked={picked.value}
+                    onPickedChange={picked.onChange}
+                  />
+                )}
+              />
+            )}
+          />
+
           <h2 className="text-lg font-semibold leading-6 text-[#181818]">Password</h2>
 
           <div className="flex flex-col gap-3 sm:flex-row sm:gap-[22px]">
-            <CoachField label="Password" required type={passwordType} maxLength={50} autoComplete="new-password" error={errors.password?.message} {...register("password")} />
-            <CoachField label="Confirm Password" required type={passwordType} maxLength={50} autoComplete="new-password" error={errors.confirmPassword?.message} {...register("confirmPassword")} />
+            <CoachField label="Password" required type="password" maxLength={50} autoComplete="new-password" error={errors.password?.message} {...register("password")} />
+            <CoachField label="Confirm Password" required type="password" maxLength={50} autoComplete="new-password" error={errors.confirmPassword?.message} {...register("confirmPassword")} />
           </div>
-
-          <button type="button" onClick={togglePassword} className="w-fit cursor-pointer text-sm font-medium text-[#083F92] underline">
-            {showPassword ? "Hide password" : "Show password"}
-          </button>
 
           <label className="flex cursor-pointer items-start gap-3 text-sm leading-[20px] text-[#181818]">
             <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-[#083F92]" {...register("safePlayAccepted")} />

@@ -9,9 +9,6 @@ import { useAuth } from "@/hooks/use-auth";
 
 export function useChangePassword() {
   const { user } = useAuth();
-  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSuccessOpen, setIsSuccessOpen] = useState(false);
 
   const { mutate: updatePassword, isPending, error } = useChangePasswordMutation();
@@ -51,12 +48,6 @@ export function useChangePassword() {
     onSubmit,
     isPending,
     error: error?.message ?? null,
-    showCurrentPassword,
-    showPassword,
-    showConfirmPassword,
-    toggleCurrentPassword: () => setShowCurrentPassword((prev) => !prev),
-    togglePassword: () => setShowPassword((prev) => !prev),
-    toggleConfirmPassword: () => setShowConfirmPassword((prev) => !prev),
     isSuccessOpen,
     closeSuccess,
   };

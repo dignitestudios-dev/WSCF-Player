@@ -15,31 +15,4 @@ function SetNewPasswordIcon() {
   );
 }
 
-function EyeIcon({ hidden }: { hidden: boolean }) {
-  if (hidden) {
-    return (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path
-          d="M2 12C2 12 5.5 5 12 5C18.5 5 22 12 22 12C22 12 18.5 19 12 19C5.5 19 2 12 2 12Z"
-          stroke="rgba(24,24,24,0.32)"
-          strokeWidth="1.5"
-        />
-        <circle cx="12" cy="12" r="3" stroke="rgba(24,24,24,0.32)" strokeWidth="1.5" />
-        <path d="M3 3L21 21" stroke="rgba(24,24,24,0.32)" strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
-    );
-  }
-
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M2 12C2 12 5.5 5 12 5C18.5 5 22 12 22 12C22 12 18.5 19 12 19C5.5 19 2 12 2 12Z"
-        stroke="rgba(24,24,24,0.32)"
-        strokeWidth="1.5"
-      />
-      <circle cx="12" cy="12" r="3" stroke="rgba(24,24,24,0.32)" strokeWidth="1.5" />
-    </svg>
-  );
-}
-
-export { SetNewPasswordIcon, EyeIcon };
+export { SetNewPasswordIcon };

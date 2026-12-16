@@ -5,7 +5,6 @@ import Link from "next/link";
 import type { UseFormRegister } from "react-hook-form";
 import { useWatch } from "react-hook-form";
 import { UserPlus } from "lucide-react";
-import { EyeIcon } from "@/features/auth/components/set-new-password-icons";
 import ChildProfileCard from "@/features/auth/components/child-profile-card";
 import ChildProfileDialog from "@/features/auth/components/child-profile-dialog";
 import { useBecomeMember } from "@/features/auth/hooks/use-become-member";
@@ -13,6 +12,7 @@ import type { BecomeMemberFormData } from "@/features/auth/schemas/become-member
 import type { ChildFormData } from "@/features/auth/schemas/child.schema";
 import { MEMBER_LOGIN_ROUTE } from "@/config/routes";
 import { MAX_PLAYERS_PER_ACCOUNT } from "@/config/limits";
+import PasswordInput from "@/components/ui/password-input";
 
 /** What one membership costs, per player. */
 const MEMBERSHIP_UNIT_PRICE = 5;
@@ -100,8 +100,6 @@ function FormField({
 function PasswordField({
   id,
   label,
-  show,
-  onToggle,
   error,
   required,
   register,
@@ -109,8 +107,6 @@ function PasswordField({
 }: {
   id: "password" | "confirmPassword";
   label: string;
-  show: boolean;
-  onToggle: () => void;
   error?: string;
   required?: boolean;
   register: UseFormRegister<BecomeMemberFormData>;
@@ -125,24 +121,13 @@ function PasswordField({
         {label}
         {required && <RequiredMark />}
       </label>
-      <div className="relative">
-        <input
-          id={id}
-          placeholder="••••••••"
-          type={show ? "text" : "password"}
-          maxLength={maxLength}
-          className={`${inputClassName} pr-12`}
-          {...register(id)}
-        />
-        <button
-          type="button"
-          onClick={onToggle}
-          className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center"
-          aria-label={show ? "Hide password" : "Show password"}
-        >
-          <EyeIcon hidden={!show} />
-        </button>
-      </div>
+      <PasswordInput
+        id={id}
+        placeholder="••••••••"
+        maxLength={maxLength}
+        className={inputClassName}
+        {...register(id)}
+      />
       {error && <p className="mt-0.5 text-xs text-red-600">{error}</p>}
     </div>
   );
@@ -229,10 +214,6 @@ export default function BecomeMemberForm() {
     form,
     onSubmit,
     isPending,
-    showPassword,
-    showConfirmPassword,
-    togglePassword,
-    toggleConfirmPassword,
   } = useBecomeMember();
 
   const {
@@ -397,8 +378,6 @@ export default function BecomeMemberForm() {
               required
               label="Password"
 
-              show={showPassword}
-              onToggle={togglePassword}
               error={errors.password?.message}
               register={register}
               maxLength={50}
@@ -407,8 +386,6 @@ export default function BecomeMemberForm() {
               id="confirmPassword"
               required
               label="Confirm Password"
-              show={showConfirmPassword}
-              onToggle={toggleConfirmPassword}
               error={errors.confirmPassword?.message}
               register={register}
               maxLength={50}

@@ -5,6 +5,7 @@ import { Controller } from "react-hook-form";
 import { ResponsiveDialog, ResponsiveDialogContent } from "@/components/ui/responsive-dialog";
 import type { UseFormRegister, Control } from "react-hook-form";
 import CouponField from "@/features/tournaments/components/coupon-field";
+import TeamCouponHint from "@/features/team/components/team-coupon-hint";
 import type { AppliedCoupon } from "@/features/tournaments/api/coupons.service";
 import {
   Select,
@@ -316,6 +317,7 @@ export default function TournamentRegistrationModal({
                 <span className="text-sm font-medium text-[#181818]">
                   Promo Code
                 </span>
+                {activePlayer && <TeamCouponHint playerIds={[activePlayer._id]} />}
                 <CouponField
                   tournamentId={tournament.id}
                   entryFee={entryFee}

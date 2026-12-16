@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import {
   BECOME_MEMBER_ROUTE,
   COACH_REGISTER_ROUTE,
@@ -20,20 +19,9 @@ interface LoginHubAction {
   label: string;
   icon: LoginActionIcon;
   href?: string;
-  action?: "open-create-team-modal";
 }
 
 export function useLoginHub() {
-  const [isCreateTeamModalOpen, setIsCreateTeamModalOpen] = useState(false);
-
-  function openCreateTeamModal() {
-    setIsCreateTeamModalOpen(true);
-  }
-
-  function closeCreateTeamModal() {
-    setIsCreateTeamModalOpen(false);
-  }
-
   const topActions: LoginHubAction[] = [
     {
       id: "become-member",
@@ -72,7 +60,7 @@ export function useLoginHub() {
       id: "team",
       label: "Create A Team",
       icon: "team",
-      action: "open-create-team-modal",
+      href: COACH_REGISTER_ROUTE,
     },
     {
       id: "participants",
@@ -85,8 +73,5 @@ export function useLoginHub() {
   return {
     topActions,
     mainActions,
-    isCreateTeamModalOpen,
-    openCreateTeamModal,
-    closeCreateTeamModal,
   };
 }

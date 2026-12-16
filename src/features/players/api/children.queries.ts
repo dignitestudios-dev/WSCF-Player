@@ -3,6 +3,7 @@ import {
   createChild,
   discardUnpaidChildren,
   getChildren,
+  removeChild,
   updateChild,
   type ChildPayload,
 } from "@/features/players/api/children.service";
@@ -28,6 +29,18 @@ export function useCreateChildMutation() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: playersKeys.children });
       // The account now owes another membership, so /me changes too.
+      queryClient.invalidateQueries({ queryKey: ["authUser"] });
+    },
+  });
+}
+
+export function useRemoveChildMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (childId: string) => removeChild(childId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: playersKeys.children });
       queryClient.invalidateQueries({ queryKey: ["authUser"] });
     },
   });

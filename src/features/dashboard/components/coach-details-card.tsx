@@ -75,7 +75,7 @@ export default function CoachDetailsCard() {
   );
 }
 
-function CoachDetailsDialog({ user, onClose }: { user: User; onClose: () => void }) {
+export function CoachDetailsDialog({ user, onClose }: { user: User; onClose: () => void }) {
   const { mutate: updateProfile, isPending } = useUpdateProfileMutation();
   const {
     register,

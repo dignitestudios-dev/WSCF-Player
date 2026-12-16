@@ -48,7 +48,11 @@ export default function AddPlayerContent() {
   const { data: existingData, isLoading: isLoadingExisting } =
     useChildrenQuery();
   const existingCount = existingData?.children?.length ?? 0;
-  const remainingSlots = Math.max(MAX_PLAYERS_PER_ACCOUNT - existingCount, 0);
+  // A coach has no limit on players.
+  const { isCoach } = useActivePlayer();
+  const remainingSlots = isCoach
+    ? Number.POSITIVE_INFINITY
+    : Math.max(MAX_PLAYERS_PER_ACCOUNT - existingCount, 0);
 
   const openAddChild = () => {
     setEditingIndex(null);
@@ -79,7 +83,6 @@ export default function AddPlayerContent() {
     setChildren((current) => current.filter((_, i) => i !== index));
   };
 
-  const { isCoach } = useActivePlayer();
   const total = children.length * MEMBERSHIP_UNIT_PRICE;
 
   const isAtLimit = children.length >= remainingSlots;
@@ -106,6 +109,7 @@ export default function AddPlayerContent() {
           gender: child.gender,
           grade: child.grade,
           dob: child.birthDate,
+          ...(child.teamId ? { teamId: child.teamId } : {}),
         })),
       });
 
@@ -202,6 +206,8 @@ export default function AddPlayerContent() {
 
       {isDialogOpen && (
         <ChildProfileDialog
+          // A coach's new players go to their own team.
+          showTeam={!isCoach}
           onClose={() => setIsDialogOpen(false)}
           onSubmit={saveChild}
           initialValue={editingIndex === null ? null : children[editingIndex]}

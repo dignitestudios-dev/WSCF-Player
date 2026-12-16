@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { MEMBERSHIP_PAYMENT_ROUTE } from "@/config/routes";
+import { DEFAULT_REDIRECT, MEMBERSHIP_PAYMENT_ROUTE } from "@/config/routes";
+import { useActivePlayer } from "@/features/players/use-active-player";
 import { useAuth } from "@/hooks/use-auth";
 import { useMembershipQuoteQuery } from "@/features/membership/api/membership.mutations";
 import { useDiscardUnpaidChildrenMutation } from "@/features/players/api/children.queries";
@@ -21,6 +22,8 @@ import { useDiscardUnpaidChildrenMutation } from "@/features/players/api/childre
  */
 export default function MembershipCancelContent() {
   const { logout } = useAuth();
+  // A coach keeps their players and may carry on without paying.
+  const { isCoach } = useActivePlayer();
   const { mutateAsync: discardUnpaid } = useDiscardUnpaidChildrenMutation();
 
   const [isDiscarding, setIsDiscarding] = useState(true);
@@ -90,6 +93,12 @@ export default function MembershipCancelContent() {
         >
           Pay for Membership
         </Link>
+
+        {isCoach && (
+          <Link href={DEFAULT_REDIRECT} className="flex h-12 w-full items-center justify-center text-sm font-semibold text-[#083F92] underline">
+            Pay later, go to dashboard
+          </Link>
+        )}
 
         <button
           type="button"

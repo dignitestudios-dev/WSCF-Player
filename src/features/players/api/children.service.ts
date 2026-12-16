@@ -8,6 +8,13 @@ export interface ChildPayload {
   gender?: string;
   grade?: string;
   dob?: string;
+  teamId?: string;
+}
+
+/** A coach removes a player who was never paid for. */
+export async function removeChild(childId: string) {
+  const { data } = await axiosInstance.delete(`/player/children/${childId}`);
+  return data;
 }
 
 export async function getChildren(): Promise<{

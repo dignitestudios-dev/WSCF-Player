@@ -1,4 +1,5 @@
 import type { InputHTMLAttributes } from "react";
+import PasswordInput from "@/components/ui/password-input";
 
 export const coachInputClassName =
   "h-11 w-full rounded-[24px] border border-[#3D3775] bg-white px-4 text-sm text-[#181818] outline-none placeholder:text-[#181818]/60 focus:ring-2 focus:ring-[#083F92]/15";
@@ -21,7 +22,11 @@ export function CoachField({
         {label}
         {required && <span className="text-red-500">{" *"}</span>}
       </span>
-      <input className={coachInputClassName} {...input} />
+      {input.type === "password" ? (
+        <PasswordInput className={coachInputClassName} {...input} />
+      ) : (
+        <input className={coachInputClassName} {...input} />
+      )}
       {error && <span className="text-xs text-red-600">{error}</span>}
     </label>
   );

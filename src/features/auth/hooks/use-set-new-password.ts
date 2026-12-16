@@ -14,8 +14,6 @@ export function useSetNewPassword() {
   // The link in the reset email carries everything: the token is the proof,
   // so there is no email to pass along and no login to hold.
   const token = searchParams.get("token") ?? "";
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
 
   const { mutate: updatePassword, isPending, error } = useSetNewPasswordMutation();
@@ -38,14 +36,6 @@ export function useSetNewPassword() {
     );
   }
 
-  function togglePassword() {
-    setShowPassword((prev) => !prev);
-  }
-
-  function toggleConfirmPassword() {
-    setShowConfirmPassword((prev) => !prev);
-  }
-
   function closeSuccessModal() {
     setIsSuccessModalOpen(false);
   }
@@ -61,10 +51,6 @@ export function useSetNewPassword() {
     isPending,
     hasToken: Boolean(token),
     error: error?.message ?? null,
-    showPassword,
-    showConfirmPassword,
-    togglePassword,
-    toggleConfirmPassword,
     isSuccessModalOpen,
     closeSuccessModal,
     handleSuccessContinue,

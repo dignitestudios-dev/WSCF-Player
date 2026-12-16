@@ -33,6 +33,7 @@ import {
   ResponsiveDialogDescription,
   ResponsiveDialogTitle,
 } from "@/components/ui/responsive-dialog";
+import { useTeamOptionsQuery } from "@/features/team/api/team-roster.queries";
 
 const inputClassName =
   "h-11 w-full rounded-[24px] border border-[#3D3775] bg-white px-4 text-sm text-[#181818] outline-none placeholder:text-[#181818]/60 focus:ring-2 focus:ring-[#083F92]/15";
@@ -61,7 +62,11 @@ const EMPTY_CHILD: ChildFormData = {
   gender: "" as ChildFormData["gender"],
   birthDate: "",
   grade: "",
+  teamId: "",
 };
+
+// Base UI needs a real value for "none"; it is stored as an empty string.
+const NO_TEAM = "none";
 
 /**
  * Adds or edits one player on the account. `initialValue` set means editing.
@@ -79,13 +84,16 @@ export default function ChildProfileDialog({
   onSubmit,
   initialValue,
   isSaving = false,
+  showTeam = true,
 }: {
   onClose: () => void;
   onSubmit: (child: ChildFormData) => void;
   initialValue?: ChildFormData | null;
   isSaving?: boolean;
+  showTeam?: boolean;
 }) {
   const [isDateOpen, setIsDateOpen] = useState(false);
+  const { data: teams = [] } = useTeamOptionsQuery(showTeam);
 
   const {
     register,
@@ -302,6 +310,37 @@ export default function ChildProfileDialog({
               <p className="mt-0.5 text-xs text-red-600">{errors.birthDate.message}</p>
             )}
           </div>
+
+          {showTeam && teams.length > 0 && (
+            <div className="flex w-full flex-col gap-1.5">
+              <label htmlFor="child-team" className="text-sm font-medium leading-[19px] text-[#181818]">
+                Team (optional)
+              </label>
+              <Controller
+                control={control}
+                name="teamId"
+                render={({ field }) => (
+                  <Select
+                    onValueChange={(value) => field.onChange(value === NO_TEAM ? "" : value)}
+                    value={field.value || NO_TEAM}
+                  >
+                    <SelectTrigger id="child-team" className={inputClassName}>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={NO_TEAM}>No team</SelectItem>
+                      {teams.map((team) => (
+                        <SelectItem key={team._id} value={team._id}>
+                          {team.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+              <p className="text-xs text-[#565656]">They join the team once their membership is paid.</p>
+            </div>
+          )}
 
           <div className="mt-2 flex flex-col gap-3 sm:flex-row">
             <button

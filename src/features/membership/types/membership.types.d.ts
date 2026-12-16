@@ -3,6 +3,8 @@ interface MembershipCheckoutPayload {
   cancelUrl: string;
   /** An organization's code. When it covers the bill, nothing goes to PayPal. */
   couponCode?: string;
+  /** A coach's choice of players. A parent account pays for all it owes. */
+  playerProfileIds?: string[];
 }
 
 interface MembershipCheckoutResponse {

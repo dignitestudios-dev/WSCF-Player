@@ -3,10 +3,10 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { EyeIcon } from "@/features/auth/components/set-new-password-icons";
 import { setNewPasswordSchema } from "@/features/auth/schemas/set-new-password.schema";
 import { useAuth } from "@/hooks/use-auth";
 import { ResponsiveDialog, ResponsiveDialogContent } from "@/components/ui/responsive-dialog";
+import PasswordInput from "@/components/ui/password-input";
 
 interface DeleteAccountPasswordModalProps {
   onClose: () => void;
@@ -15,15 +15,11 @@ interface DeleteAccountPasswordModalProps {
 function PasswordField({
   id,
   label,
-  visible,
-  onToggle,
   error,
   register,
 }: {
   id: keyof SetNewPasswordFields;
   label: string;
-  visible: boolean;
-  onToggle: () => void;
   error?: string;
   register: ReturnType<typeof useForm<SetNewPasswordFields>>["register"];
 }) {
@@ -32,23 +28,12 @@ function PasswordField({
       <label htmlFor={id} className="text-sm font-medium capitalize leading-[19px] text-[#181818]">
         {label}
       </label>
-      <div className="relative">
-        <input
-          id={id}
-          type={visible ? "text" : "password"}
-          maxLength={50}
-          className="h-11 w-full rounded-[24px] border border-[#3D3775] bg-white px-4 pr-12 text-sm text-[#181818] outline-none focus:ring-2 focus:ring-[#083F92]/15"
-          {...register(id)}
-        />
-        <button
-          type="button"
-          onClick={onToggle}
-          className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center"
-          aria-label={visible ? "Hide password" : "Show password"}
-        >
-          <EyeIcon hidden={!visible} />
-        </button>
-      </div>
+      <PasswordInput
+        id={id}
+        maxLength={50}
+        className="h-11 w-full rounded-[24px] border border-[#3D3775] bg-white px-4 text-sm text-[#181818] outline-none focus:ring-2 focus:ring-[#083F92]/15"
+        {...register(id)}
+      />
       {error ? <p className="text-sm text-red-600">{error}</p> : null}
     </div>
   );
@@ -56,8 +41,8 @@ function PasswordField({
 
 export default function DeleteAccountPasswordModal({ onClose }: DeleteAccountPasswordModalProps) {
   const { logout } = useAuth();
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [setShowPassword] = useState(false);
+  const [setShowConfirmPassword] = useState(false);
 
   const form = useForm<SetNewPasswordFields>({
     resolver: zodResolver(setNewPasswordSchema),
@@ -96,8 +81,6 @@ export default function DeleteAccountPasswordModal({ onClose }: DeleteAccountPas
           <PasswordField
             id="password"
             label="Password"
-            visible={showPassword}
-            onToggle={() => setShowPassword((prev) => !prev)}
             error={errors.password?.message}
             register={register}
           />
@@ -105,8 +88,6 @@ export default function DeleteAccountPasswordModal({ onClose }: DeleteAccountPas
           <PasswordField
             id="confirmPassword"
             label="Confirm Password"
-            visible={showConfirmPassword}
-            onToggle={() => setShowConfirmPassword((prev) => !prev)}
             error={errors.confirmPassword?.message}
             register={register}
           />

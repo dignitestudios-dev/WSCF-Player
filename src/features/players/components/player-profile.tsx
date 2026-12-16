@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { usePlayerProfile } from "@/features/players/hooks/use-player-profile";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PlayerTournamentHistory } from "@/features/players/components/player-tournament-history";
+import TeamCouponHint from "@/features/team/components/team-coupon-hint";
 
 function RatingStarIcon({ className }: { className?: string }) {
   return (
@@ -94,6 +95,12 @@ function PlayerProfileContent() {
         <h1 className="mb-5 text-3xl font-bold leading-10 text-[#083F92] md:mb-[34px] md:text-[45px] md:leading-[61px]">
           Player Rating Lookup
         </h1>
+
+        {isMine && (
+          <div className="mb-4 empty:hidden">
+            <TeamCouponHint playerIds={[player.id]} />
+          </div>
+        )}
 
         <div className="mb-8 flex flex-col gap-6 rounded-2xl bg-white p-5 shadow-sm md:p-6 lg:flex-row lg:items-center lg:justify-between lg:p-8">
           <div className="flex min-w-0 flex-1 flex-col items-center lg:items-start">

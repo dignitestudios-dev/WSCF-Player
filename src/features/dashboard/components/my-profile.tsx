@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
+import { useAuthUserQuery } from "@/features/auth/api/auth.queries";
 import EditProfileModal from "@/features/dashboard/components/edit-profile-modal";
-import CoachDetailsCard from "@/features/dashboard/components/coach-details-card";
+import CoachDetailsCard, { CoachDetailsDialog } from "@/features/dashboard/components/coach-details-card";
 import CoachGettingStarted from "@/features/dashboard/components/coach-getting-started";
 import { MY_HISTORY_ROUTE, REGISTERED_TOURNAMENTS_ROUTE } from "@/config/routes";
 import { useMyProfile } from "@/features/dashboard/hooks/use-my-profile";
@@ -105,6 +107,8 @@ function SummaryCard({
 
 export default function MyProfile() {
   const { profile, isPending, isCoach, hasPlayer, isUpdating, isEditOpen, openEditProfile, closeEditProfile, saveProfile } = useMyProfile();
+  const user = useAuthUserQuery().data?.data?.user;
+  const [isCoachEditOpen, setIsCoachEditOpen] = useState(false);
 
   const stats = [
     { label: "USER ID", value: profile.userId },
@@ -135,8 +139,6 @@ export default function MyProfile() {
   return (
     <>
     <div className="mx-auto max-w-[1240px] px-4 pb-8 pt-4 md:px-6 md:pb-12 md:pt-8 lg:px-0">
-      {isCoach && <CoachDetailsCard />}
-
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-2">
           <h1 className="text-3xl md:text-[45px] font-bold md:leading-[61px] text-[#083F92]">Player Profile</h1>
@@ -147,7 +149,7 @@ export default function MyProfile() {
           onClick={openEditProfile}
           className="flex h-10 w-[122px] shrink-0 items-center justify-center rounded-[6px] bg-[#083F92] text-base font-medium leading-[25px] tracking-[-0.0041em] text-white hover:bg-[#062f6e] transition-colors self-start sm:self-center cursor-pointer"
         >
-          {isCoach ? "Edit player" : "Edit profile"}
+          Edit profile
         </button>
       </div>
 
@@ -217,14 +219,24 @@ export default function MyProfile() {
         )}
       </div>
 
-      <div className={`grid grid-cols-1 gap-6 ${isCoach ? "" : "lg:grid-cols-2"}`}>
-        {!isCoach && (
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="flex h-[289px] flex-col rounded-[12px] bg-white p-6">
           <div className="mb-4 flex items-center gap-3">
             <div className="flex h-[42px] w-[42px] items-center justify-center rounded-full bg-[#083F92]">
               <ParentIcon />
             </div>
-            <h3 className="text-[22px] font-bold leading-[30px] text-[#151515]">Parent Information</h3>
+            <h3 className="text-[22px] font-bold leading-[30px] text-[#151515]">
+              {isCoach ? "Coach Information" : "Parent Information"}
+            </h3>
+            {isCoach && (
+              <button
+                type="button"
+                onClick={() => setIsCoachEditOpen(true)}
+                className="ml-auto cursor-pointer text-sm font-medium text-[#083F92] underline"
+              >
+                Edit
+              </button>
+            )}
           </div>
 
           <div className="flex flex-1 flex-col overflow-hidden bg-[#D2D2D2]">
@@ -246,7 +258,6 @@ export default function MyProfile() {
             )}
           </div>
         </div>
-        )}
 
         <div className="flex h-[289px] flex-col rounded-[12px] bg-white p-6">
           <div className="mb-4 flex items-center gap-3">
@@ -288,6 +299,10 @@ export default function MyProfile() {
         </div>
       </div>
     </div>
+
+      {isCoachEditOpen && user && (
+        <CoachDetailsDialog user={user} onClose={() => setIsCoachEditOpen(false)} />
+      )}
 
       {isEditOpen ? (
         <EditProfileModal profile={profile} isUpdating={isUpdating} onClose={closeEditProfile} onSave={saveProfile} />

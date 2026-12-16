@@ -1,3 +1,4 @@
+import TeamStatusBanner from "@/features/team/components/team-status-banner";
 import DashboardHeader from "@/features/dashboard/components/dashboard-header";
 import EmailVerificationBanner from "@/features/dashboard/components/email-verification-banner";
 import PendingRatingBanner from "@/features/dashboard/components/pending-rating-banner";
@@ -20,6 +21,7 @@ export default function DashboardLayout({
       >
         <DashboardHeader />
         <EmailVerificationBanner />
+        <TeamStatusBanner />
         <PendingRatingBanner />
         {/* On a phone the bottom bar floats over the page, so the page leaves
             exactly its height (plus the home-bar inset) free at the bottom. */}
