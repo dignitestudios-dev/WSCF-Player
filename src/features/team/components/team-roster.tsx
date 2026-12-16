@@ -1,8 +1,10 @@
 "use client";
 
-import { useDeferredValue, useState } from "react";
+import { useState } from "react";
+import { useDebounce } from "@/hooks/use-debounce";
 import ConfirmDialog from "@/components/ui/confirm-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
+import SearchStatus from "@/components/ui/search-status";
 import {
   useAddToTeamMutation,
   useReleaseFromTeamMutation,
@@ -30,10 +32,11 @@ function Row({ name, detail, children }: { name: string; detail: string; childre
 /** The coach's team: who is on it, adding free players, and releasing them. */
 export default function TeamRoster() {
   const [term, setTerm] = useState("");
-  const q = useDeferredValue(term.trim());
+  const q = useDebounce(term.trim());
+  const waiting = q !== term.trim();
   const [releasing, setReleasing] = useState<RosterPlayer | null>(null);
   const { data: roster, isLoading, isError } = useRosterQuery();
-  const { data: found = [], isFetching } = usePlayerSearchQuery(q);
+  const { data: found = [], isFetching, isError: searchFailed } = usePlayerSearchQuery(q);
   const add = useAddToTeamMutation();
   const release = useReleaseFromTeamMutation();
 
@@ -143,7 +146,7 @@ export default function TeamRoster() {
           Only players who are on no team can be added. A player on another team must be released first.
         </p>
 
-        {q.length >= 2 && (
+        {term.trim().length >= 2 && (
           <ul className="m-0 mt-2 list-none p-0">
             {found.map((player) => (
               <Row
@@ -162,7 +165,9 @@ export default function TeamRoster() {
                 )}
               </Row>
             ))}
-            {!isFetching && found.length === 0 && <li className="py-3 text-sm text-[#565656]">No players found.</li>}
+            <li>
+              <SearchStatus isFetching={waiting || isFetching} isError={searchFailed} isEmpty={found.length === 0} emptyText="No players found." />
+            </li>
           </ul>
         )}
       </section>

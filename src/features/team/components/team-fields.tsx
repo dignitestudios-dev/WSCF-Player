@@ -1,7 +1,9 @@
 "use client";
 
-import { useDeferredValue, useState } from "react";
+import { useState } from "react";
+import { useDebounce } from "@/hooks/use-debounce";
 import { Check } from "lucide-react";
+import SearchStatus from "@/components/ui/search-status";
 import { CoachField } from "@/features/auth/components/coach-fields";
 import { useClaimableTeamsQuery } from "@/features/team/api/team-request.queries";
 import type { TeamDraft, TeamDraftErrors } from "@/features/team/schemas/team-draft.schema";
@@ -16,8 +18,10 @@ function FieldError({ message }: { message?: string }) {
 /** Search the teams nobody runs yet, and pick one. */
 function TeamSearch({ value, onChange }: { value: TeamDraft; onChange: (value: TeamDraft) => void }) {
   const [search, setSearch] = useState("");
-  const term = useDeferredValue(search.trim());
-  const { data: teams = [], isFetching } = useClaimableTeamsQuery(term);
+  const term = useDebounce(search.trim());
+  // Still typing counts as searching, or the last answer reads as the new one.
+  const waiting = term !== search.trim();
+  const { data: teams = [], isFetching, isError } = useClaimableTeamsQuery(term);
 
   return (
     <div className="flex flex-col gap-2">
@@ -49,13 +53,21 @@ function TeamSearch({ value, onChange }: { value: TeamDraft; onChange: (value: T
               )}
             >
               {team.label}
+              {team.hasClaim && (
+                <span className="mt-0.5 block text-xs font-normal text-[#92400E]">
+                  Another coach has asked for this team. You can too; WSCF decides.
+                </span>
+              )}
             </button>
           </li>
         ))}
       </ul>
-      {!isFetching && teams.length === 0 && (
-        <p className="text-sm text-[#565656]">No team found. Create a new one instead.</p>
-      )}
+      <SearchStatus
+        isFetching={waiting || isFetching}
+        isError={isError}
+        isEmpty={teams.length === 0}
+        emptyText="No team found. Create a new one instead."
+      />
     </div>
   );
 }
@@ -120,7 +132,11 @@ export default function TeamFields({
           </>
         )
       ) : (
-        <CoachField label="Team Name" required maxLength={60} value={value.name} onChange={(e) => set("name")(e.target.value)} error={errors.name?.message} />
+        <>
+          <CoachField label="Team Code" required maxLength={6} autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder="e.g. HAFAmi" value={value.code} onChange={(e) => set("code")(e.target.value)} error={errors.code?.message} />
+          <p className="text-sm leading-5 text-[#565656]">Exactly 6 letters or digits, entered as WinTD shows it. Capital letters are kept.</p>
+          <CoachField label="Team Name" required maxLength={60} value={value.name} onChange={(e) => set("name")(e.target.value)} error={errors.name?.message} />
+        </>
       )}
 
       <CoachField label="Meeting Times" required maxLength={200} placeholder="e.g. Mondays 4 to 6 pm" value={value.meetingTimes} onChange={(e) => set("meetingTimes")(e.target.value)} error={errors.meetingTimes?.message} />

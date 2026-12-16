@@ -26,10 +26,7 @@ export function useMembershipCheckout() {
    * whole bill, activates the memberships on the spot and goes to the
    * player selection or dashboard, because there is nothing left to pay.
    */
-  function handleProceedToPayment(
-    couponCode?: string,
-    playerProfileIds?: string[],
-  ) {
+  function handleProceedToPayment(couponCode?: string) {
     const origin = window.location.origin;
 
     startCheckout(
@@ -37,7 +34,6 @@ export function useMembershipCheckout() {
         successUrl: `${origin}${MEMBERSHIP_SUCCESS_ROUTE}`,
         cancelUrl: `${origin}${MEMBERSHIP_CANCEL_ROUTE}`,
         ...(couponCode ? { couponCode } : {}),
-        ...(playerProfileIds ? { playerProfileIds } : {}),
       },
       {
         onSuccess: async (response) => {

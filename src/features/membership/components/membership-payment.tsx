@@ -9,7 +9,7 @@ import { useActivePlayer } from "@/features/players/use-active-player";
 import {
   SELECT_PLAYER_ROUTE,
 } from "@/features/players/routes";
-import PlayerChooser from "@/features/membership/components/player-chooser";
+import UnpaidPlayers from "@/features/membership/components/unpaid-players";
 import { useMembershipCheckout } from "@/features/membership/hooks/use-membership-checkout";
 import { useMembershipQuoteQuery } from "@/features/membership/api/membership.mutations";
 import { validateMembershipCoupon } from "@/features/membership/api/membership.service";
@@ -82,15 +82,7 @@ export default function MembershipPayment() {
   // Worked out by the API in Wisconsin time, so this page and the date the
   // membership actually gets can never disagree around 31 August.
   const validUntil = quote?.validUntilLabel;
-  // A coach picks whom to pay for; the server charges the same unit price for
-  // exactly those.
-  const canChoose = Boolean(quote?.canChoose);
-  const [excluded, setExcluded] = useState<string[]>([]);
-  const chosen = canChoose
-    ? players.filter((player) => !excluded.includes(player._id))
-    : players;
-  const chosenIds = canChoose ? chosen.map((player) => player._id) : undefined;
-  const totalAmount = canChoose ? chosen.length * unitPrice : (quote?.totalAmount ?? 0);
+  const totalAmount = quote?.totalAmount ?? 0;
   const isFree = Boolean(appliedCoupon?.coversFullFee);
 
   // Nothing owed — every player on the account is already covered.
@@ -169,32 +161,12 @@ export default function MembershipPayment() {
             <div className="h-px w-full bg-[#F0F0F0]" />
 
             {/* One line per player, so it is obvious what the total covers. */}
-            {canChoose ? (
-              <PlayerChooser
-                players={players}
-                unitPrice={unitPrice}
-                excluded={excluded}
-                disabled={isPending}
-                onChange={(next) => {
-                  // A code was checked against the old choice.
-                  setAppliedCoupon(null);
-                  setExcluded(next);
-                }}
-              />
-            ) : (
-              players.map((player) => (
-                <SummaryRow
-                  key={player._id}
-                  label={player.name}
-                  value={`$${unitPrice.toFixed(2)}`}
-                />
-              ))
-            )}
+            <UnpaidPlayers players={players} unitPrice={unitPrice} disabled={isPending} onRemoved={() => setAppliedCoupon(null)} />
 
             <div className="h-px w-full bg-[#F0F0F0]" />
 
             <SummaryRow
-              label={`${chosen.length} ${chosen.length === 1 ? "player" : "players"} × $${unitPrice.toFixed(2)}`}
+              label={`${players.length} ${players.length === 1 ? "player" : "players"} × $${unitPrice.toFixed(2)}`}
               value={`$${totalAmount.toFixed(2)}`}
             />
 
@@ -220,17 +192,17 @@ export default function MembershipPayment() {
             the final one by the time someone presses it. */}
         {!isLoading ? (
           <div className="mb-5 flex flex-col gap-3">
-            <TeamCouponHint playerIds={(canChoose ? chosen : players).map((player) => player._id)} />
+            <TeamCouponHint playerIds={players.map((player) => player._id)} />
             <CouponField
               entryFee={totalAmount}
-              validate={(code) => validateMembershipCoupon(code, chosenIds)}
+              validate={(code) => validateMembershipCoupon(code)}
               coveringText="is covering your membership"
               hint="Your school or club may give you a code that covers the membership."
               showTotals={false}
               applied={appliedCoupon}
               onApplied={setAppliedCoupon}
               onCleared={() => setAppliedCoupon(null)}
-              disabled={isPending || chosen.length === 0}
+              disabled={isPending || players.length === 0}
               onCheckingChange={setIsCheckingCoupon}
             />
           </div>
@@ -238,8 +210,8 @@ export default function MembershipPayment() {
 
         <button
           type="button"
-          onClick={() => handleProceedToPayment(appliedCoupon?.code, chosenIds)}
-          disabled={isPending || isLoading || isCheckingCoupon || chosen.length === 0}
+          onClick={() => handleProceedToPayment(appliedCoupon?.code)}
+          disabled={isPending || isLoading || isCheckingCoupon || players.length === 0}
           className="h-12 w-full rounded-[24px] bg-[#083F92] text-sm font-semibold capitalize text-white shadow-[0px_4px_4px_rgba(61,55,117,0.25)] transition-colors hover:bg-[#063875] disabled:opacity-60 cursor-pointer"
         >
           {isPending
@@ -251,17 +223,6 @@ export default function MembershipPayment() {
               : "Proceed To Payment"}
         </button>
       </div>
-
-      {/* A coach is never held here: they can pay for a player later. */}
-      {account?.role === "coach" && (
-        <button
-          type="button"
-          onClick={() => router.push(DEFAULT_REDIRECT)}
-          className="h-12 w-full cursor-pointer text-sm font-semibold text-[#083F92] underline"
-        >
-          Pay later, go to dashboard
-        </button>
-      )}
 
       <button
         type="button"

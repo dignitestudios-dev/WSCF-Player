@@ -3,7 +3,7 @@ type TeamProposal = {
   meetingAddress: string;
   sponsor: string;
   notes?: string;
-} & ({ type: "claim"; teamId: string } | { type: "create"; name: string });
+} & ({ type: "claim"; teamId: string } | { type: "create"; name: string; code: string });
 
 type TeamRequestStatus =
   | "none"
@@ -31,7 +31,9 @@ interface MyTeamRequest {
     notes: string | null;
     /** Chosen at signup; they join once the team is approved. */
   pickedPlayers: string[];
-  details: { name: string | null; meetingTimes: string; meetingAddress: string; sponsor: string };
+  /** The claimed team went to another coach, so it cannot be claimed again. */
+  teamTaken?: boolean;
+  details: { name: string | null; code?: string | null; meetingTimes: string; meetingAddress: string; sponsor: string };
     team: { _id: string; label: string; code: string | null } | null;
   } | null;
   timeline: TeamTimelineEntry[];

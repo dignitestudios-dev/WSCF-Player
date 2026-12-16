@@ -15,7 +15,7 @@ function initials(child: ChildFormData) {
  *
  * Removal is offered here and nowhere else: until the account exists these are
  * drafts, and a mistyped player has to be undoable. Once saved, a player can
- * be edited but never removed.
+ * only be removed from the payment page, and only if never paid for.
  */
 export default function ChildProfileCard({
   child,
