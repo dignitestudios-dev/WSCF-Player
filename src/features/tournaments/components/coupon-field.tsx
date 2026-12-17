@@ -1,12 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Check, TicketPercent, X } from "lucide-react";
 import {
   validateCoupon,
   type AppliedCoupon,
 } from "@/features/tournaments/api/coupons.service";
+import TeamCouponHint from "@/features/team/components/team-coupon-hint";
+import { usePlayerCoupons } from "@/features/team/api/team-coupon.queries";
+import { clearPendingCoupon, readPendingCoupon } from "@/features/team/pending-coupon";
 
 /**
  * The coupon box on the registration form.
@@ -17,6 +20,7 @@ import {
  * input — never as a toast that disappears.
  */
 export default function CouponField({
+  teamPlayerIds = [],
   tournamentId,
   validate,
   coveringText = "is covering your entry",
@@ -29,6 +33,8 @@ export default function CouponField({
   disabled = false,
   onCheckingChange,
 }: {
+  /** Players whose team code is offered above the box. */
+  teamPlayerIds?: string[];
   /** The tournament being registered for. Not needed when `validate` is given. */
   tournamentId?: string;
   /** Checks a code some other way — e.g. against a membership bill. */
@@ -51,8 +57,8 @@ export default function CouponField({
   const [error, setError] = useState<string | null>(null);
 
   const { mutate: apply, isPending } = useMutation({
-    mutationFn: () => {
-      const typed = code.trim().toUpperCase();
+    mutationFn: (value: string) => {
+      const typed = value.trim().toUpperCase();
       return validate
         ? validate(typed)
         : validateCoupon({ code: typed, tournamentId: tournamentId as string });
@@ -72,8 +78,27 @@ export default function CouponField({
 
   const submit = () => {
     if (!code.trim() || isPending) return;
-    apply();
+    apply(code);
   };
+
+  const applyTeamCode = (teamCode: string) => {
+    if (isPending) return;
+    setCode(teamCode);
+    setError(null);
+    apply(teamCode);
+  };
+
+  // A code chosen on the profile page is applied as soon as its own player's
+  // box opens, and only once.
+  const teamCoupons = usePlayerCoupons(teamPlayerIds);
+  const pending = teamCoupons.find((coupon) => coupon.code === readPendingCoupon())?.code;
+  useEffect(() => {
+    // Read again: the effect can run twice before the next render.
+    if (!pending || applied || disabled || readPendingCoupon() !== pending) return;
+    clearPendingCoupon();
+    setCode(pending);
+    apply(pending);
+  }, [pending, applied, disabled, apply]);
 
   const clear = () => {
     setCode("");
@@ -128,6 +153,11 @@ export default function CouponField({
 
   return (
     <div className="flex flex-col gap-2">
+      <TeamCouponHint
+        playerIds={teamPlayerIds}
+        onApply={applyTeamCode}
+        disabled={disabled || isPending}
+      />
       <label
         htmlFor="couponCode"
         className="flex items-center gap-1.5 text-sm font-medium leading-[19px] text-[#181818]"

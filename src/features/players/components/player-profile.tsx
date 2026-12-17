@@ -6,6 +6,8 @@ import { usePlayerProfile } from "@/features/players/hooks/use-player-profile";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PlayerTournamentHistory } from "@/features/players/components/player-tournament-history";
 import TeamCouponHint from "@/features/team/components/team-coupon-hint";
+import { DASHBOARD_TOURNAMENTS_ROUTE } from "@/config/routes";
+import { savePendingCoupon } from "@/features/team/pending-coupon";
 
 function RatingStarIcon({ className }: { className?: string }) {
   return (
@@ -98,7 +100,14 @@ function PlayerProfileContent() {
 
         {isMine && (
           <div className="mb-4 empty:hidden">
-            <TeamCouponHint playerIds={[player.id]} />
+            <TeamCouponHint
+              playerIds={[player.id]}
+              applyLabel="Apply to a tournament"
+              onApply={(code) => {
+                savePendingCoupon(code);
+                router.push(DASHBOARD_TOURNAMENTS_ROUTE);
+              }}
+            />
           </div>
         )}
 

@@ -14,7 +14,6 @@ import { useMembershipCheckout } from "@/features/membership/hooks/use-membershi
 import { useMembershipQuoteQuery } from "@/features/membership/api/membership.mutations";
 import { validateMembershipCoupon } from "@/features/membership/api/membership.service";
 import CouponField from "@/features/tournaments/components/coupon-field";
-import TeamCouponHint from "@/features/team/components/team-coupon-hint";
 import type { AppliedCoupon } from "@/features/tournaments/api/coupons.service";
 import { useAuth } from "@/hooks/use-auth";
 import LogoutConfirmModal from "@/features/dashboard/components/logout-confirm-modal";
@@ -192,8 +191,8 @@ export default function MembershipPayment() {
             the final one by the time someone presses it. */}
         {!isLoading ? (
           <div className="mb-5 flex flex-col gap-3">
-            <TeamCouponHint playerIds={players.map((player) => player._id)} />
             <CouponField
+              teamPlayerIds={players.map((player) => player._id)}
               entryFee={totalAmount}
               validate={(code) => validateMembershipCoupon(code)}
               coveringText="is covering your membership"
