@@ -33,6 +33,7 @@ const TYPE_ICONS: Record<NotificationType, typeof Bell> = {
   "membership.expired": CreditCard,
   "membership.payment_failed": CreditCard,
   "team.member_added": Users,
+  "team.member_removed": Users,
   "result.uploaded": Trophy,
   custom: Megaphone,
 };

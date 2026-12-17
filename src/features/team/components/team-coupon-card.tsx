@@ -1,5 +1,6 @@
 "use client";
 
+import CopyButton from "@/components/ui/copy-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRequestCouponMutation } from "@/features/team/api/team-coupon.mutations";
 import { useCoachCouponQuery } from "@/features/team/api/team-coupon.queries";
@@ -26,7 +27,10 @@ export default function TeamCouponCard() {
         <p className="mt-2 text-sm text-[#565656]">Could not load the code. Refresh the page to try again.</p>
       ) : data.status === "issued" ? (
         <>
-          <p className="mt-2 select-all font-mono text-2xl font-semibold tracking-widest text-[#181818]">{data.code}</p>
+          <div className="mt-2 flex items-center gap-3">
+            <p className="select-all font-mono text-2xl font-semibold tracking-widest text-[#181818]">{data.code}</p>
+            {data.code && <CopyButton value={data.code} label="Copy team coupon code" />}
+          </div>
           <p className="mt-1 text-sm text-[#565656]">
             {data.usable
               ? "Your players see this code when they register and pay. It works only for players on your team."

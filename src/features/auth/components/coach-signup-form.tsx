@@ -123,10 +123,10 @@ export default function CoachSignupForm() {
           <div className={stepClass(step === 0)}>
           <h2 className="text-lg font-semibold leading-6 text-[#181818]">Your Details</h2>
 
-          <CoachField label="Full Name" required maxLength={60} autoComplete="name" error={errors.name?.message} {...register("name")} />
+          <CoachField label="Full Name" placeholder="John Doe" required maxLength={60} autoComplete="name" error={errors.name?.message} {...register("name")} />
 
           <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3 sm:gap-x-[22px]">
-            <CoachField label="Email Address" required type="email" maxLength={254} autoComplete="email" error={errors.email?.message} {...register("email")} />
+            <CoachField label="Email Address" placeholder="john.doe@example.com" required type="email" maxLength={254} autoComplete="email" error={errors.email?.message} {...register("email")} />
             <CoachField
               label="Phone"
               required
@@ -145,21 +145,21 @@ export default function CoachSignupForm() {
 
           <h2 className="text-lg font-semibold leading-6 text-[#181818]">Mailing Address</h2>
 
-          <CoachField label="Street Address" required maxLength={50} autoComplete="street-address" error={errors.streetAddress?.message} {...register("streetAddress")} />
+          <CoachField label="Street Address" placeholder="123 Main Street" required maxLength={50} autoComplete="street-address" error={errors.streetAddress?.message} {...register("streetAddress")} />
 
           <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3 sm:gap-x-[22px]">
-            <CoachField label="City" required maxLength={30} autoComplete="address-level2" error={errors.city?.message} {...register("city")} />
-            <CoachField label="Zip Code" required inputMode="numeric" maxLength={5} autoComplete="postal-code" error={errors.zipCode?.message} {...register("zipCode")} />
+            <CoachField label="City" placeholder="Milwaukee" required maxLength={30} autoComplete="address-level2" error={errors.city?.message} {...register("city")} />
+            <CoachField label="Zip Code" placeholder="53202" required inputMode="numeric" maxLength={5} autoComplete="postal-code" error={errors.zipCode?.message} {...register("zipCode")} />
           </div>
 
-          <CoachField label="Your Club / Team" maxLength={80} error={errors.clubName?.message} {...register("clubName")} />
+          <CoachField label="Your Club / Team" placeholder="e.g. Lincoln Chess Club" maxLength={80} error={errors.clubName?.message} {...register("clubName")} />
 
 
           <h2 className="text-lg font-semibold leading-6 text-[#181818]">Password</h2>
 
           <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3 sm:gap-x-[22px]">
-            <CoachField label="Password" required type="password" maxLength={50} autoComplete="new-password" error={errors.password?.message} {...register("password")} />
-            <CoachField label="Confirm Password" required type="password" maxLength={50} autoComplete="new-password" error={errors.confirmPassword?.message} {...register("confirmPassword")} />
+            <CoachField label="Password" placeholder="Enter a password" required type="password" maxLength={50} autoComplete="new-password" error={errors.password?.message} {...register("password")} />
+            <CoachField label="Confirm Password" placeholder="Enter the password again" required type="password" maxLength={50} autoComplete="new-password" error={errors.confirmPassword?.message} {...register("confirmPassword")} />
           </div>
           </div>
 

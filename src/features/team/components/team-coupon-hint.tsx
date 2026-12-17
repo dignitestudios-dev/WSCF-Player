@@ -1,6 +1,7 @@
 "use client";
 
 import { TicketPercent } from "lucide-react";
+import CopyButton from "@/components/ui/copy-button";
 import { usePlayerCoupons } from "@/features/team/api/team-coupon.queries";
 
 /** Shows the team's coupon code to a player on that team. They type it in themselves. */
@@ -20,6 +21,7 @@ export default function TeamCouponHint({ playerIds }: { playerIds: string[] }) {
             Team code for {coupon.teamLabel}:{" "}
             <span className="select-all font-mono text-base font-semibold">{coupon.code}</span>
           </span>
+          <CopyButton value={coupon.code} label={`Copy code for ${coupon.teamLabel}`} className="ml-auto" />
         </p>
       ))}
     </div>

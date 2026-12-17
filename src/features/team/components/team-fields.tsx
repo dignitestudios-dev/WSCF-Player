@@ -135,13 +135,13 @@ export default function TeamFields({
         <>
           <CoachField label="Team Code" required maxLength={6} autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder="e.g. HAFAmi" value={value.code} onChange={(e) => set("code")(e.target.value)} error={errors.code?.message} />
           <p className="text-sm leading-5 text-[#565656]">Exactly 6 letters or digits, entered as WinTD shows it. Capital letters are kept.</p>
-          <CoachField label="Team Name" required maxLength={60} value={value.name} onChange={(e) => set("name")(e.target.value)} error={errors.name?.message} />
+          <CoachField label="Team Name" placeholder="e.g. Lincoln Knights" required maxLength={60} value={value.name} onChange={(e) => set("name")(e.target.value)} error={errors.name?.message} />
         </>
       )}
 
       <CoachField label="Meeting Times" required maxLength={200} placeholder="e.g. Mondays 4 to 6 pm" value={value.meetingTimes} onChange={(e) => set("meetingTimes")(e.target.value)} error={errors.meetingTimes?.message} />
-      <CoachField label="Address Where Team Meets" required maxLength={200} value={value.meetingAddress} onChange={(e) => set("meetingAddress")(e.target.value)} error={errors.meetingAddress?.message} />
-      <CoachField label="Sponsoring Organization" required maxLength={120} value={value.sponsor} onChange={(e) => set("sponsor")(e.target.value)} error={errors.sponsor?.message} />
+      <CoachField label="Address Where Team Meets" placeholder="e.g. 123 Main Street, Milwaukee" required maxLength={200} value={value.meetingAddress} onChange={(e) => set("meetingAddress")(e.target.value)} error={errors.meetingAddress?.message} />
+      <CoachField label="Sponsoring Organization" placeholder="e.g. Lincoln Elementary School" required maxLength={120} value={value.sponsor} onChange={(e) => set("sponsor")(e.target.value)} error={errors.sponsor?.message} />
       <p className="text-sm leading-5 text-[#565656]">
         Ask your sponsoring organization to email its support to{" "}
         <a href={`mailto:${SPONSOR_EMAIL}`} className="font-semibold text-[#083F92] underline">
