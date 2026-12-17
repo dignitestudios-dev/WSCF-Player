@@ -29,6 +29,7 @@ export function useCreateChildMutation() {
       createChild(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: playersKeys.children });
+      queryClient.invalidateQueries({ queryKey: ["membership", "quote"] });
       // The account now owes another membership, so /me changes too.
       queryClient.invalidateQueries({ queryKey: ["authUser"] });
     },

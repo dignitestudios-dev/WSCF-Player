@@ -3,7 +3,7 @@ type TeamProposal = {
   meetingAddress: string;
   sponsor: string;
   notes?: string;
-} & ({ type: "claim"; teamId: string } | { type: "create"; name: string; code: string });
+} & ({ type: "claim"; teamId: string } | { type: "create"; name: string });
 
 type TeamRequestStatus =
   | "none"
@@ -24,6 +24,8 @@ interface TeamTimelineEntry {
 
 interface MyTeamRequest {
   status: TeamRequestStatus;
+  /** Teams this coach's claim was refused for. */
+  refusedTeamIds?: string[];
   request: {
     _id: string;
     type: "claim" | "create";

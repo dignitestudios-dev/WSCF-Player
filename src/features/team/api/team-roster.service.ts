@@ -23,7 +23,13 @@ export interface FoundPlayer {
   name: string;
   membershipId: string | null;
   grade: string;
+  rating: number | null;
   state: "free" | "yours" | "taken";
+}
+
+export async function lookupPlayers(q: string): Promise<FoundPlayer[]> {
+  const { data } = await axiosInstance.get("/team-roster/lookup", { params: { q } });
+  return data.data.players;
 }
 
 export async function getRoster(): Promise<Roster> {

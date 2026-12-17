@@ -7,7 +7,6 @@ export const teamDraftSchema = z
     teamId: z.string(),
     teamLabel: z.string(),
     name: z.string().trim().max(60, "Team name cannot exceed 60 characters"),
-    code: z.string().trim(),
     meetingTimes: z.string().trim().max(200, "Keep this under 200 characters"),
     meetingAddress: z.string().trim().max(200, "Keep this under 200 characters"),
     sponsor: z.string().trim().max(120, "Keep this under 120 characters"),
@@ -27,11 +26,6 @@ export const teamDraftSchema = z
     if (draft.mode === "create" && draft.name.length < 2) {
       ctx.addIssue({ code: "custom", path: ["name"], message: "Team name is required" });
     }
-    // The same rule as the admin panel and the API.
-    if (draft.mode === "create" && !/^[A-Za-z0-9]{6}$/.test(draft.code)) {
-      const message = draft.code ? "Team code must be exactly 6 letters or digits" : "Team code is required";
-      ctx.addIssue({ code: "custom", path: ["code"], message });
-    }
   });
 
 export type TeamDraft = z.infer<typeof teamDraftSchema>;
@@ -43,7 +37,6 @@ export const emptyTeamDraft: TeamDraft = {
   teamId: "",
   teamLabel: "",
   name: "",
-  code: "",
   meetingTimes: "",
   meetingAddress: "",
   sponsor: "",
@@ -60,5 +53,5 @@ export function toTeamProposal(draft: TeamDraft): TeamProposal {
   };
   return draft.mode === "find"
     ? { type: "claim", teamId: draft.teamId, ...details }
-    : { type: "create", name: draft.name.trim(), code: draft.code.trim(), ...details };
+    : { type: "create", name: draft.name.trim(), ...details };
 }

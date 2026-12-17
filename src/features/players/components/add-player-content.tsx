@@ -12,7 +12,9 @@ import {
 } from "@/features/players/api/children.queries";
 import { useActivePlayer } from "@/features/players/use-active-player";
 import { MEMBERSHIP_PAYMENT_ROUTE } from "@/config/routes";
-import { showApiErrorToast } from "@/lib/api-toast";
+import { showApiErrorToast, showApiSuccessToast } from "@/lib/api-toast";
+import { useMyTeamRequestQuery } from "@/features/team/api/team-request.queries";
+import { useAddToTeamMutation } from "@/features/team/api/team-roster.mutations";
 import { MAX_PLAYERS_PER_ACCOUNT } from "@/config/limits";
 
 /** What one membership costs, per player. */
@@ -50,6 +52,9 @@ export default function AddPlayerContent() {
   const existingCount = existingData?.children?.length ?? 0;
   // A coach has no limit on players.
   const { isCoach } = useActivePlayer();
+  const { data: teamRequest } = useMyTeamRequestQuery(isCoach);
+  const hasTeam = teamRequest?.status === "approved";
+  const addToTeam = useAddToTeamMutation();
   const remainingSlots = isCoach
     ? Number.POSITIVE_INFINITY
     : Math.max(MAX_PLAYERS_PER_ACCOUNT - existingCount, 0);
@@ -208,6 +213,22 @@ export default function AddPlayerContent() {
         <ChildProfileDialog
           // A coach's new players go to their own team.
           showTeam={!isCoach}
+          existing={
+            isCoach
+              ? {
+                  scope: hasTeam ? "team" : "public",
+                  unavailableNote: "They can be added from My Team once your team is approved.",
+                  // Already in WSCF, so added at once: nothing to pay here.
+                  onPick: hasTeam
+                    ? (player) =>
+                        addToTeam.mutate(player._id, {
+                          onSuccess: (response) => showApiSuccessToast(response, "Player added to your team"),
+                          onError: (error) => showApiErrorToast(error, "Could not add the player."),
+                        })
+                    : undefined,
+                }
+              : undefined
+          }
           onClose={() => setIsDialogOpen(false)}
           onSubmit={saveChild}
           initialValue={editingIndex === null ? null : children[editingIndex]}

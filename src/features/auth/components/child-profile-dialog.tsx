@@ -1,7 +1,13 @@
 "use client";
 
+import {
+  ExistingPlayerDetails,
+  ExistingPlayerMatches,
+  type ExistingPlayers,
+} from "@/features/team/components/existing-players";
+import type { FoundPlayer } from "@/features/team/api/team-roster.service";
 import { useState } from "react";
-import { useForm, Controller } from "react-hook-form";
+import { useForm, useWatch, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
 import { CalendarIcon } from "lucide-react";
@@ -85,12 +91,15 @@ export default function ChildProfileDialog({
   initialValue,
   isSaving = false,
   showTeam = true,
+  existing,
 }: {
   onClose: () => void;
   onSubmit: (child: ChildFormData) => void;
   initialValue?: ChildFormData | null;
   isSaving?: boolean;
   showTeam?: boolean;
+  /** A coach's form also finds players already in WSCF. */
+  existing?: ExistingPlayers;
 }) {
   const [isDateOpen, setIsDateOpen] = useState(false);
   const { data: teams = [] } = useTeamOptionsQuery(showTeam);
@@ -104,6 +113,10 @@ export default function ChildProfileDialog({
     resolver: zodResolver(childSchema),
     defaultValues: initialValue || EMPTY_CHILD,
   });
+
+  const [viewing, setViewing] = useState<FoundPlayer | null>(null);
+  const [firstName, lastName] = useWatch({ control, name: ["firstName", "lastName"] });
+  const nameTyped = [firstName, lastName].map((part) => part?.trim()).filter(Boolean).join(" ");
 
   const submit = (data: ChildFormData) => {
     onSubmit(data);
@@ -129,14 +142,44 @@ export default function ChildProfileDialog({
             {initialValue ? "Edit Player" : "Add Player Profile"}
           </ResponsiveDialogTitle>
           <ResponsiveDialogDescription className="text-sm leading-5 text-[#565656]">
-            Enter your child&apos;s details. Each player gets their own
-            membership.
+            {existing
+              ? "Start typing the name. If the player is already in WSCF, select them; otherwise fill in their details."
+              : "Enter your child's details. Each player gets their own membership."}
           </ResponsiveDialogDescription>
         </div>
 
+        {viewing && existing ? (
+          <div className="flex flex-col gap-4">
+            <ExistingPlayerDetails player={viewing} />
+            {!existing.onPick && <p className="text-sm text-[#92400E]">{existing.unavailableNote}</p>}
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <button
+                type="button"
+                onClick={() => setViewing(null)}
+                className="h-12 w-full cursor-pointer rounded-[24px] border border-[#3D3775] bg-white text-sm font-semibold text-[#3D3775] hover:bg-[#F7F6FF]"
+              >
+                Back
+              </button>
+              {existing.onPick && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    existing.onPick?.(viewing);
+                    onClose();
+                  }}
+                  className="h-12 w-full cursor-pointer rounded-[24px] bg-[#083F92] text-sm font-semibold text-white hover:bg-[#063875]"
+                >
+                  Add this player
+                </button>
+              )}
+            </div>
+          </div>
+        ) : null}
+
         {/* Nested inside the signup form, so this is a div, not a <form>:
-            a form inside a form submits the outer one. */}
-        <div className="flex flex-col gap-4">
+            a form inside a form submits the outer one. Hidden rather than
+            removed while viewing, so what was typed is still there. */}
+        <div className={viewing ? "hidden" : "flex flex-col gap-4"}>
           <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">
             <div className="flex w-full flex-col gap-1.5">
               <label
@@ -180,6 +223,10 @@ export default function ChildProfileDialog({
               )}
             </div>
           </div>
+
+          {existing && !initialValue && (
+            <ExistingPlayerMatches term={nameTyped} existing={existing} onView={setViewing} />
+          )}
 
           <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">
             <div className="flex w-full flex-col gap-1.5">

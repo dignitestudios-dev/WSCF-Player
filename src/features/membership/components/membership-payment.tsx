@@ -1,5 +1,13 @@
 "use client";
 
+import { UserPlus } from "lucide-react";
+import ChildProfileDialog from "@/features/auth/components/child-profile-dialog";
+import type { ChildFormData } from "@/features/auth/schemas/child.schema";
+import { useCreateChildMutation } from "@/features/players/api/children.queries";
+import { useMyTeamRequestQuery } from "@/features/team/api/team-request.queries";
+import { useAddToTeamMutation } from "@/features/team/api/team-roster.mutations";
+import { showApiErrorToast, showApiSuccessToast } from "@/lib/api-toast";
+import { MAX_PLAYERS_PER_ACCOUNT } from "@/config/limits";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
@@ -77,6 +85,34 @@ export default function MembershipPayment() {
   const { account, children } = useActivePlayer();
 
   const players = quote?.players ?? [];
+  const [isAdding, setIsAdding] = useState(false);
+  const createChildren = useCreateChildMutation();
+  const isCoach = account?.role === "coach";
+  const { data: teamRequest } = useMyTeamRequestQuery(isCoach);
+  const hasTeam = teamRequest?.status === "approved";
+  const addToTeam = useAddToTeamMutation();
+  const canAddMore = isCoach || children.length < MAX_PLAYERS_PER_ACCOUNT;
+
+  const addNewPlayer = (child: ChildFormData) =>
+    createChildren.mutate(
+      {
+        children: [
+          {
+            firstName: child.firstName,
+            lastName: child.lastName,
+            gender: child.gender,
+            grade: child.grade,
+            dob: child.birthDate,
+            ...(child.teamId ? { teamId: child.teamId } : {}),
+          },
+        ],
+      },
+      {
+        // The total changed, so a code has to be checked against it again.
+        onSuccess: () => setAppliedCoupon(null),
+        onError: (error) => showApiErrorToast(error, "Could not add the player."),
+      },
+    );
   const unitPrice = quote?.unitPrice ?? 5;
   // Worked out by the API in Wisconsin time, so this page and the date the
   // membership actually gets can never disagree around 31 August.
@@ -161,6 +197,17 @@ export default function MembershipPayment() {
 
             {/* One line per player, so it is obvious what the total covers. */}
             <UnpaidPlayers players={players} unitPrice={unitPrice} disabled={isPending} onRemoved={() => setAppliedCoupon(null)} />
+            {canAddMore && (
+              <button
+                type="button"
+                onClick={() => setIsAdding(true)}
+                disabled={isPending || createChildren.isPending}
+                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-[16px] border border-dashed border-[#3D3775]/40 bg-[#F7F6FF] px-4 py-3 text-sm font-semibold text-[#083F92] hover:bg-[#ECEAFF] disabled:opacity-50"
+              >
+                <UserPlus className="h-4 w-4" />
+                {createChildren.isPending ? "Adding..." : "Add another player"}
+              </button>
+            )}
 
             <div className="h-px w-full bg-[#F0F0F0]" />
 
@@ -243,6 +290,29 @@ export default function MembershipPayment() {
             setIsLogoutOpen(false);
             logout();
           }}
+        />
+      )}
+
+      {isAdding && (
+        <ChildProfileDialog
+          showTeam={!isCoach}
+          onClose={() => setIsAdding(false)}
+          onSubmit={addNewPlayer}
+          existing={
+            isCoach
+              ? {
+                  scope: hasTeam ? "team" : "public",
+                  unavailableNote: "They are not part of this bill. Add them from My Team once your team is approved.",
+                  onPick: hasTeam
+                    ? (player) =>
+                        addToTeam.mutate(player._id, {
+                          onSuccess: (response) => showApiSuccessToast(response, "Player added to your team"),
+                          onError: (error) => showApiErrorToast(error, "Could not add the player."),
+                        })
+                    : undefined,
+                }
+              : undefined
+          }
         />
       )}
     </div>

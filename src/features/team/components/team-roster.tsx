@@ -1,42 +1,30 @@
 "use client";
 
 import { useState } from "react";
-import { useDebounce } from "@/hooks/use-debounce";
+import { useRouter } from "next/navigation";
+import { UserPlus } from "lucide-react";
+import ChildProfileDialog from "@/features/auth/components/child-profile-dialog";
+import type { ChildFormData } from "@/features/auth/schemas/child.schema";
+import { useCreateChildMutation } from "@/features/players/api/children.queries";
+import { MEMBERSHIP_PAYMENT_ROUTE } from "@/config/routes";
 import ConfirmDialog from "@/components/ui/confirm-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
-import SearchStatus from "@/components/ui/search-status";
 import {
   useAddToTeamMutation,
   useReleaseFromTeamMutation,
 } from "@/features/team/api/team-roster.mutations";
-import { usePlayerSearchQuery, useRosterQuery } from "@/features/team/api/team-roster.queries";
+import { useRosterQuery } from "@/features/team/api/team-roster.queries";
 import type { RosterPlayer } from "@/features/team/api/team-roster.service";
 import { showApiErrorToast, showApiSuccessToast } from "@/lib/api-toast";
 
 const card = "rounded-[24px] border border-[#DADADA] bg-white p-6";
-const addButton =
-  "shrink-0 cursor-pointer rounded-full bg-[#083F92] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50";
-
-function Row({ name, detail, children }: { name: string; detail: string; children: React.ReactNode }) {
-  return (
-    <li className="flex items-center gap-3 border-b border-[#DADADA]/60 py-3 last:border-0">
-      <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-[#181818] [overflow-wrap:anywhere]">{name}</p>
-        <p className="text-xs text-[#565656]">{detail}</p>
-      </div>
-      {children}
-    </li>
-  );
-}
-
 /** The coach's team: who is on it, adding free players, and releasing them. */
 export default function TeamRoster() {
-  const [term, setTerm] = useState("");
-  const q = useDebounce(term.trim());
-  const waiting = q !== term.trim();
+  const router = useRouter();
+  const [isAdding, setIsAdding] = useState(false);
+  const create = useCreateChildMutation();
   const [releasing, setReleasing] = useState<RosterPlayer | null>(null);
   const { data: roster, isLoading, isError } = useRosterQuery();
-  const { data: found = [], isFetching, isError: searchFailed } = usePlayerSearchQuery(q);
   const add = useAddToTeamMutation();
   const release = useReleaseFromTeamMutation();
 
@@ -45,6 +33,26 @@ export default function TeamRoster() {
       onSuccess: (response) => showApiSuccessToast(response, "Player added"),
       onError: (error) => showApiErrorToast(error, "Could not add the player."),
     });
+
+  // A new player owes a membership, so the coach goes on to pay it.
+  const addNewPlayer = (child: ChildFormData) =>
+    create.mutate(
+      {
+        children: [
+          {
+            firstName: child.firstName,
+            lastName: child.lastName,
+            gender: child.gender,
+            grade: child.grade,
+            dob: child.birthDate,
+          },
+        ],
+      },
+      {
+        onSuccess: () => router.push(MEMBERSHIP_PAYMENT_ROUTE),
+        onError: (error) => showApiErrorToast(error, "Could not add the player."),
+      },
+    );
 
   const confirmRelease = () => {
     if (!releasing) return;
@@ -116,61 +124,28 @@ export default function TeamRoster() {
 
       <section className={card}>
         <h2 className="text-xl font-semibold text-[#083F92]">Add players</h2>
-
-        {roster.ownUnassigned.length > 0 && (
-          <>
-            <h3 className="mt-3 text-sm font-semibold text-[#181818]">Your players not on the team</h3>
-            <ul className="m-0 list-none p-0">
-              {roster.ownUnassigned.map((player) => (
-                <Row key={player._id} name={player.name} detail={`Grade ${player.grade}`}>
-                  <button type="button" disabled={add.isPending} onClick={() => addPlayer(player._id)} className={addButton}>
-                    Add
-                  </button>
-                </Row>
-              ))}
-            </ul>
-          </>
-        )}
-
-        <label className="mt-3 flex flex-col gap-1.5">
-          <span className="text-sm font-semibold text-[#181818]">Find a player already in WSCF</span>
-          <input
-            type="search"
-            value={term}
-            onChange={(event) => setTerm(event.target.value)}
-            placeholder="Name or member ID"
-            className="h-11 w-full rounded-[24px] border border-[#3D3775] bg-white px-4 text-sm outline-none focus:ring-2 focus:ring-[#083F92]/15"
-          />
-        </label>
-        <p className="mt-1 text-xs text-[#565656]">
-          Only players who are on no team can be added. A player on another team must be released first.
+        <p className="mt-1 text-sm text-[#565656]">
+          Type a name to find players already in WSCF, or add a new one. A player on another team must be released first.
         </p>
-
-        {term.trim().length >= 2 && (
-          <ul className="m-0 mt-2 list-none p-0">
-            {found.map((player) => (
-              <Row
-                key={player._id}
-                name={player.name}
-                detail={`Grade ${player.grade}${player.membershipId ? ` · ID ${player.membershipId}` : ""}`}
-              >
-                {player.state === "free" ? (
-                  <button type="button" disabled={add.isPending} onClick={() => addPlayer(player._id)} className={addButton}>
-                    Add
-                  </button>
-                ) : (
-                  <span className="shrink-0 text-xs font-semibold text-[#565656]">
-                    {player.state === "yours" ? "On your team" : "On another team"}
-                  </span>
-                )}
-              </Row>
-            ))}
-            <li>
-              <SearchStatus isFetching={waiting || isFetching} isError={searchFailed} isEmpty={found.length === 0} emptyText="No players found." />
-            </li>
-          </ul>
-        )}
+        <button
+          type="button"
+          onClick={() => setIsAdding(true)}
+          disabled={add.isPending || create.isPending}
+          className="mt-3 flex h-11 cursor-pointer items-center gap-2 rounded-full bg-[#083F92] px-5 text-sm font-semibold text-white disabled:opacity-50"
+        >
+          <UserPlus className="h-4 w-4" />
+          {add.isPending || create.isPending ? "Adding..." : "Add player"}
+        </button>
       </section>
+
+      {isAdding && (
+        <ChildProfileDialog
+          showTeam={false}
+          onClose={() => setIsAdding(false)}
+          onSubmit={addNewPlayer}
+          existing={{ scope: "team", onPick: (player) => addPlayer(player._id) }}
+        />
+      )}
 
       {releasing && (
         <ConfirmDialog

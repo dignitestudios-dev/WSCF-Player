@@ -16,12 +16,21 @@ function FieldError({ message }: { message?: string }) {
 }
 
 /** Search the teams nobody runs yet, and pick one. */
-function TeamSearch({ value, onChange }: { value: TeamDraft; onChange: (value: TeamDraft) => void }) {
+function TeamSearch({
+  value,
+  onChange,
+  excluded,
+}: {
+  value: TeamDraft;
+  onChange: (value: TeamDraft) => void;
+  excluded: string[];
+}) {
   const [search, setSearch] = useState("");
   const term = useDebounce(search.trim());
   // Still typing counts as searching, or the last answer reads as the new one.
   const waiting = term !== search.trim();
-  const { data: teams = [], isFetching, isError } = useClaimableTeamsQuery(term);
+  const { data: found = [], isFetching, isError } = useClaimableTeamsQuery(term);
+  const teams = found.filter((team) => !excluded.includes(team._id));
 
   return (
     <div className="flex flex-col gap-2">
@@ -82,11 +91,17 @@ export default function TeamFields({
   onChange,
   errors = {},
   lockedChoice = false,
+  lockedDetails = false,
+  excludedTeamIds = [],
 }: {
   value: TeamDraft;
   onChange: (value: TeamDraft) => void;
   errors?: TeamDraftErrors;
   lockedChoice?: boolean;
+  /** After a refused claim only the team can be changed. */
+  lockedDetails?: boolean;
+  /** Teams this coach may not claim again. */
+  excludedTeamIds?: string[];
 }) {
   const set = (field: keyof TeamDraft) => (text: string) => onChange({ ...value, [field]: text });
 
@@ -127,18 +142,23 @@ export default function TeamFields({
       {value.mode === "find" ? (
         !lockedChoice && (
           <>
-            <TeamSearch value={value} onChange={onChange} />
+            <TeamSearch value={value} onChange={onChange} excluded={excludedTeamIds} />
             <FieldError message={errors.teamId?.message} />
           </>
         )
       ) : (
         <>
-          <CoachField label="Team Code" required maxLength={6} autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder="e.g. HAFAmi" value={value.code} onChange={(e) => set("code")(e.target.value)} error={errors.code?.message} />
-          <p className="text-sm leading-5 text-[#565656]">Exactly 6 letters or digits, entered as WinTD shows it. Capital letters are kept.</p>
           <CoachField label="Team Name" placeholder="e.g. Lincoln Knights" required maxLength={60} value={value.name} onChange={(e) => set("name")(e.target.value)} error={errors.name?.message} />
+          <p className="text-sm leading-5 text-[#565656]">WSCF gives your team its code when approving it.</p>
         </>
       )}
 
+      <fieldset disabled={lockedDetails} className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0 disabled:opacity-60">
+      {lockedDetails && (
+        <p className="text-sm leading-5 text-[#565656]">
+          Your claim was not approved, so only the team can be changed. These details are kept and reviewed with the team.
+        </p>
+      )}
       <CoachField label="Meeting Times" required maxLength={200} placeholder="e.g. Mondays 4 to 6 pm" value={value.meetingTimes} onChange={(e) => set("meetingTimes")(e.target.value)} error={errors.meetingTimes?.message} />
       <CoachField label="Address Where Team Meets" placeholder="e.g. 123 Main Street, Milwaukee" required maxLength={200} value={value.meetingAddress} onChange={(e) => set("meetingAddress")(e.target.value)} error={errors.meetingAddress?.message} />
       <CoachField label="Sponsoring Organization" placeholder="e.g. Lincoln Elementary School" required maxLength={120} value={value.sponsor} onChange={(e) => set("sponsor")(e.target.value)} error={errors.sponsor?.message} />
@@ -162,6 +182,7 @@ export default function TeamFields({
         />
         <FieldError message={errors.notes?.message} />
       </label>
+      </fieldset>
     </div>
   );
 }

@@ -43,14 +43,14 @@ const formSchema = z.object({ team: teamDraftSchema });
 function startingDraft({ status, request }: MyTeamRequest): TeamDraft {
   const rejected = status === "claim_rejected" || status === "team_rejected";
   if (!rejected || !request) return emptyTeamDraft;
+  // A refused claim cannot be made again, so the team is chosen afresh.
+  const refused = status === "claim_rejected";
   return {
     ...emptyTeamDraft,
-    mode: request.type === "claim" ? "find" : "create",
-    // A team that went to another coach is not filled back in.
-    teamId: request.teamTaken ? "" : (request.team?._id ?? ""),
-    teamLabel: request.teamTaken ? "" : (request.team?.label ?? ""),
-    name: request.details.name ?? "",
-    code: request.details.code ?? "",
+    mode: refused || request.type === "claim" ? "find" : "create",
+    teamId: refused ? "" : (request.team?._id ?? ""),
+    teamLabel: refused ? "" : (request.team?.label ?? ""),
+    name: refused ? "" : (request.details.name ?? ""),
     meetingTimes: request.details.meetingTimes,
     meetingAddress: request.details.meetingAddress,
     sponsor: request.details.sponsor,
@@ -92,7 +92,7 @@ function TeamRequestForm({ data }: { data: MyTeamRequest }) {
     if (!resubmitting) return submit.mutate(proposal, { onError });
     resubmit.mutate(
       {
-        ...(proposal.type === "create" ? { name: proposal.name, code: proposal.code } : {}),
+        ...(proposal.type === "create" ? { name: proposal.name } : {}),
         meetingTimes: proposal.meetingTimes,
         meetingAddress: proposal.meetingAddress,
         sponsor: proposal.sponsor,
@@ -125,12 +125,14 @@ function TeamRequestForm({ data }: { data: MyTeamRequest }) {
               onChange={field.onChange}
               errors={errors.team}
               lockedChoice={resubmitting}
+              lockedDetails={data.status === "claim_rejected"}
+              excludedTeamIds={data.refusedTeamIds}
             />
           )}
         />
         {unchanged && (
           <p id="unchanged-hint" className="text-sm text-[#565656]">
-            {data.request?.teamTaken
+            {data.status === "claim_rejected"
               ? "Choose another team, or create a new one."
               : "Change at least one field before sending it again."}
           </p>
@@ -193,8 +195,6 @@ export default function MyTeam() {
               <dl className="mt-4 grid gap-3 sm:grid-cols-2">
                 {[
                   ["Team", request.team?.label ?? request.details.name],
-                  // An approved team's label already carries its code.
-                  ["Team Code", request.team ? "" : (request.details.code ?? "")],
                   ["Sponsoring Organization", request.details.sponsor],
                   ["Meeting Times", request.details.meetingTimes],
                   ["Meeting Address", request.details.meetingAddress],
