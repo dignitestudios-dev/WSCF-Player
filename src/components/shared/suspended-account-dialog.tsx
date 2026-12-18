@@ -40,7 +40,12 @@ export default function SuspendedAccountDialog() {
 
   return (
     <ResponsiveDialog open={Boolean(info)} onOpenChange={(open) => !open && close()}>
-      <ResponsiveDialogContent className="sm:max-w-[460px]" mobileClassName="pt-1">
+      {/* min-w-0 on every child: a grid child never shrinks below its longest word,
+          so one long unbroken reason would stretch the whole dialog. */}
+      <ResponsiveDialogContent
+        className="overflow-x-hidden sm:max-w-[460px] [&>*]:min-w-0"
+        mobileClassName="pt-1 overflow-x-hidden [&>*]:min-w-0"
+      >
         <ResponsiveDialogHeader>
           <ResponsiveDialogTitle className="text-xl font-bold text-[#B42318]">
             Your account is suspended
@@ -50,14 +55,14 @@ export default function SuspendedAccountDialog() {
           </ResponsiveDialogDescription>
         </ResponsiveDialogHeader>
 
-        <div className="mt-2 rounded-[16px] bg-[#FDECEA] p-4 text-sm leading-[22px] text-[#181818]">
+        <div className="mt-2 max-h-[40vh] min-w-0 overflow-y-auto rounded-[16px] bg-[#FDECEA] p-4 text-sm leading-[22px] text-[#181818]">
           <p className="font-semibold">Reason</p>
-          <p className="mt-1 break-words [overflow-wrap:anywhere]">
+          <p className="mt-1 whitespace-pre-wrap break-words [overflow-wrap:anywhere] [word-break:break-word]">
             {info?.reason || "No reason was recorded."}
           </p>
         </div>
 
-        <p className="mt-3 text-sm leading-[22px] text-[#181818]">
+        <p className="mt-3 break-words text-sm leading-[22px] text-[#181818] [overflow-wrap:anywhere]">
           To have access restored, write to{" "}
           <a
             href={`mailto:${info?.supportEmail ?? ""}`}

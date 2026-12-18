@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import ConfirmDialog from "@/components/ui/confirm-dialog";
 import CopyButton from "@/components/ui/copy-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRequestCouponMutation } from "@/features/team/api/team-coupon.mutations";
@@ -10,11 +12,13 @@ import { showApiErrorToast, showApiSuccessToast } from "@/lib/api-toast";
 export default function TeamCouponCard() {
   const { data, isLoading, isError } = useCoachCouponQuery();
   const request = useRequestCouponMutation();
+  const [confirming, setConfirming] = useState(false);
 
   const send = () =>
     request.mutate(undefined, {
       onSuccess: (response) => showApiSuccessToast(response, "Request sent to WSCF"),
       onError: (error) => showApiErrorToast(error, "Could not send the request."),
+      onSettled: () => setConfirming(false),
     });
 
   if (isLoading) return <Skeleton className="h-[120px] w-full rounded-[24px]" />;
@@ -50,13 +54,23 @@ export default function TeamCouponCard() {
           <p className="mt-2 text-sm text-[#565656]">Ask WSCF for a code your team&apos;s players can use.</p>
           <button
             type="button"
-            onClick={send}
+            onClick={() => setConfirming(true)}
             disabled={request.isPending}
             className="mt-3 cursor-pointer rounded-full bg-[#083F92] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
           >
             {request.isPending ? "Sending..." : "Request coupon code"}
           </button>
         </>
+      )}
+      {confirming && (
+        <ConfirmDialog
+          title="Request a coupon code?"
+          description="WSCF will review your request and issue a code that only your team's players can use. You will be emailed the decision."
+          confirmText="Send request"
+          isLoading={request.isPending}
+          onConfirm={send}
+          onCancel={() => setConfirming(false)}
+        />
       )}
     </section>
   );

@@ -20,6 +20,8 @@ import { useAuthUserQuery } from "@/features/auth/api/auth.queries";
 import { Skeleton } from "@/components/ui/skeleton";
 import RenewMembershipConfirmModal from "@/features/dashboard/components/renew-membership-confirm-modal";
 import MembershipRequiredDialog from "@/features/tournaments/components/membership-required-dialog";
+import TeamJoinCard from "@/features/dashboard/components/team-join-card";
+import CoachCouponCard from "@/features/dashboard/components/coach-coupon-card";
 import CoachGettingStarted from "@/features/dashboard/components/coach-getting-started";
 import { useActivePlayer } from "@/features/players/use-active-player";
 
@@ -89,6 +91,8 @@ export default function DashboardOverview() {
           </span>
         </Link>
       </div>
+
+      {isCoach ? <CoachCouponCard /> : <TeamJoinCard />}
 
       {isNewCoach ? (
         <CoachGettingStarted />
