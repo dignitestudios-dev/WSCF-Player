@@ -54,6 +54,9 @@ export const coachSignupSchema = z
     safePlayAccepted: z.boolean().refine((value) => value === true, {
       message: "Please confirm that you have read the Safe Play Policy",
     }),
+    parentReleaseOnFile: z.boolean().refine((value) => value === true, {
+      message: "Please confirm that a parent release is on file",
+    }),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Passwords do not match",

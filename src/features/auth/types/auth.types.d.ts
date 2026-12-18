@@ -60,6 +60,7 @@ interface CoachSignupPayload {
   }[];
   pickedPlayerIds: string[];
   safePlayAccepted: true;
+  parentReleaseOnFile: true;
 }
 
 interface RegisterMemberResponse {
@@ -125,7 +126,11 @@ interface User {
   /** "player" is a parent account; "coach" is a coach or club leader. */
   role?: string;
   /** Only on a coach's account. */
-  coach?: { clubName?: string | null; safePlayAcceptedAt?: string | null };
+  coach?: {
+    clubName?: string | null;
+    safePlayAcceptedAt?: string | null;
+    parentReleaseAcceptedAt?: string | null;
+  };
   status?: string;
   isEmailVerified?: boolean;
 

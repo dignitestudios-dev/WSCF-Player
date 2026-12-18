@@ -21,7 +21,7 @@ type Field = FieldPath<CoachSignupFormData>;
 const STEPS: { title: string; fields: Field[] }[] = [
   { title: "Your details", fields: ["name", "email", "phone", "streetAddress", "city", "zipCode", "clubName", "password", "confirmPassword"] },
   { title: "Your team", fields: ["team"] },
-  { title: "Players", fields: ["safePlayAccepted"] },
+  { title: "Players", fields: ["safePlayAccepted", "parentReleaseOnFile"] },
 ];
 const LAST = STEPS.length - 1;
 
@@ -217,6 +217,17 @@ export default function CoachSignupForm() {
           </label>
           {errors.safePlayAccepted && (
             <p className="text-xs text-red-600">{errors.safePlayAccepted.message}</p>
+          )}
+
+          <label className="mt-3 flex cursor-pointer items-start gap-3 text-sm leading-[20px] text-[#181818]">
+            <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-[#083F92]" {...register("parentReleaseOnFile")} />
+            <span>
+              Parent release on file
+              <span className="text-red-500">{" *"}</span>
+            </span>
+          </label>
+          {errors.parentReleaseOnFile && (
+            <p className="text-xs text-red-600">{errors.parentReleaseOnFile.message}</p>
           )}
 
           </div>

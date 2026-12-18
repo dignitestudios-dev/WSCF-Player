@@ -60,6 +60,7 @@ export function useCoachSignup() {
       password: "",
       confirmPassword: "",
       safePlayAccepted: false,
+      parentReleaseOnFile: false,
     },
   });
 
@@ -105,6 +106,7 @@ export function useCoachSignup() {
         })),
         pickedPlayerIds: data.picked.map((player) => player._id),
         safePlayAccepted: true,
+        parentReleaseOnFile: true,
       },
       {
         onSuccess: (response) => {
